@@ -17,8 +17,9 @@ Before executing any of the following tasks, ALWAYS read `tech-orator`'s `SKILL.
    - Codify the user-chosen aesthetic in a project-root `DESIGN.md` per `references/design_md_standard.md` (YAML tokens + 9 canonical sections).
    - **Strictly ban Liquid Glass（严禁再使用液态玻璃）**.
    - Retain **Gaussian blur (`backdrop-filter: blur(...)`)** on floating controls/docks paired with crisp matte/hairline surfaces, light/dark dual themes, and offline self-contained quality.
-4. **Git governance & package/model downloads**:
+4. **Git governance, non-C-drive dev storage & download/large-file guardrails**:
    - Use anonymous `*@users.noreply.github.com` commit email, never commit secrets, never push directly to `main` (use `pre-commit -> GitHub PR Squash & Merge`).
-   - Prefer China mainland mirrors first (`pip`/`uv`/`npm`/HuggingFace/PyTorch); ask the user before falling back to non-mirror overseas sources.
+   - Prefer China mainland mirrors first (`pip`/`uv`/`npm`/`cargo`/HuggingFace/PyTorch); place dev tools & caches on non-C-drive (`D:\office-tools\dev tool` on Windows) rather than polluting `C:`.
+   - **Always ask the user before downloading tools/large dependencies or generating large files/artifacts** (state source, estimated size, and target path first).
 5. **Pre-delivery audit**:
    - Run `scripts/doc_audit.py` (`audit-md`, `audit-code`, `audit-html`) whenever applicable before finalizing deliverables.
