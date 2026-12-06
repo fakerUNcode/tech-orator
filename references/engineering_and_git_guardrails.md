@@ -71,3 +71,21 @@ python scripts/install_git_guardrails.py --repo /path/to/repo --name <github_use
    - 境内镜像访问超时、证书异常或返回 404/403；
    - 该资源仅托管于特定海外官方源且无境内镜像。
 3. **停止静默回退**：必须先向用户说明原因、预计体积与可选方案（例如：换另一个境内镜像 vs 确认走海外直连/代理），**征得用户同意后再执行非镜像下载**。
+
+---
+
+## 4. Non-C-Drive Dev Storage & Ask-Before-Large-File Criterion（非系统盘开发存储与下载/大文件前强制询问准则）
+
+> **铁律**：严禁在系统盘（`C:`）默认用户目录无节制堆积开发工具链、SDK、包管理器缓存、模型权重或构建产物；凡需**下载文件**或将在磁盘上**产生较大文件/目录**时，**必须事先向用户说明来源、预计体积与目标路径，征得同意后再执行**。
+
+### 4.1 Non-C-Drive Default Layout（Windows 非系统盘工具目录约定）
+- Windows 主机的开发工具链与缓存统一落盘至 **`D:\office-tools\dev tool`**（或用户指定的非系统盘目录）：
+  - **Rust**：`RUSTUP_HOME=D:\office-tools\dev tool\rust\.rustup`、`CARGO_HOME=D:\office-tools\dev tool\rust\.cargo`（搭配 `rsproxy-sparse` 境内镜像）
+  - **Visual Studio Build Tools**：`--installPath "D:\office-tools\dev tool\vs-build-tools"`、`--cachePath "D:\office-tools\dev tool\vs-cache"`
+  - **Node / Electron 缓存**：`npm_config_cache=D:\office-tools\dev tool\caches\npm-cache`、`ELECTRON_CACHE=D:\office-tools\dev tool\caches\electron`、`ELECTRON_BUILDER_CACHE=D:\office-tools\dev tool\caches\electron-builder`
+  - **Python / Go / HuggingFace 缓存**：`PIP_CACHE_DIR`、`UV_CACHE_DIR`、`GOPATH`、`GOMODCACHE`、`HF_HOME` 统一指向 `D:\office-tools\dev tool\caches\` 或 `D:\Cache\`
+- 对于已通过系统 MSI 注册表安装在 `C:\Program Files` 的既有运行环境，避免粗暴剪切破坏注册表与虚拟环境绝对路径；优先迁移大体积缓存目录与重定向新安装路径。
+
+### 4.2 Mandatory Ask Before Download or Large-File Generation
+1. **下载前必问**：安装任何工具链、SDK、预编译二进制、模型权重或大体积依赖前，须先明确告知用户**下载源（境内镜像或海外官方源）、预计占用体积、目标落盘目录**，获确认后再下载。
+2. **大文件生成前必问**：执行可能产生较大文件/目录的操作（如完整 Release 打包、离线安装包、模型转换、视频/数据集导出、大型构建缓存）前，同样须说明预计体积与落盘路径并征得用户同意。
