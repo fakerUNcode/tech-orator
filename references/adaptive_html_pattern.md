@@ -1,20 +1,30 @@
-# Gaussian Blur Floating Controls + Tactile Matte HTML Pattern (`DESIGN.md`-Driven)
+# Performance-First Tactile HTML Pattern (`DESIGN.md`-Driven)
 
-Every standalone interactive principle demo or presentation in `tech-orator` MUST pair the user-selected [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) `DESIGN.md` visual system with **localized Gaussian blur floating controls + crisp matte/hairline tactile surfaces**, **strictly avoiding Liquid Glass（严禁再使用液态玻璃风格）**, while maintaining Light/Dark dual themes, bug-free simulation engineering, and scenario-matched craft elevation from [visual_skills_orchestrator.md](visual_skills_orchestrator.md) (e.g., `taste-skill` composition, `hallmark` anti-slop gate, `diagram-design` editorial SVG, `archify` interactive architecture, `scroll-world` scrollytelling, and `jakub-skill` micro-interaction polish).
+Every standalone interactive principle demo or presentation in `tech-orator` MUST pair the user-selected [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) `DESIGN.md` visual system with **tactile surfaces (supporting localized Gaussian blur, crisp matte/hairline surfaces, and Liquid Glass when fitting the chosen aesthetic)**, Light/Dark dual themes, bug-free simulation engineering, and **strict performance optimization as a non-negotiable prerequisite**.
 
 ---
 
-## 1. Visual Philosophy: Four Physical Pillars (No Liquid Glass)
+## 0. Mandatory Performance-First Prerequisite（性能优先前置铁律）
 
-Reject flat generic SaaS cards, dark-only neon themes, AND **Liquid Glass（液态玻璃，如过度流体高光折射、玻璃叠玻璃与浮夸镜面反光）**. Instead, combine the user-chosen `DESIGN.md` palette/surface language with **localized Gaussian blur (`backdrop-filter: blur(...)`)** on floating controls and crisp hairline/matte tactile surfaces across four coordinated layers:
+Visual craft MUST never degrade frame rate, responsiveness, or battery life. Every HTML deliverable MUST satisfy these performance constraints:
+
+1. **GPU-Composited Animations Only**: Animate **only** `transform` and `opacity` (never animate `width`, `height`, `top`, `left`, `margin`, `padding`, or `box-shadow` continuously). Use `will-change: transform` sparingly only on actively moving elements and release or avoid it on static cards.
+2. **Bounded Blur & Liquid Glass Budget**: Whether using Gaussian blur (`backdrop-filter: blur(...)`) or Liquid Glass specular/refraction layers, restrict translucent backdrop effects to **small, bounded floating controls/pills or a few hero surfaces** (typically `<= 4–6` simultaneous blurred surfaces in viewport, blur radius `<= 24px`). Never apply `backdrop-filter` or heavy SVG `feDisplacementMap`/`feTurbulence` filters to large full-screen scrolling containers or dozens of repeated list cards.
+3. **Zero Layout Thrashing & Batched Rendering**: Never interleave DOM reads (`getBoundingClientRect`, `offsetWidth`) and DOM writes inside loops or `scroll`/`resize` handlers. Batch simulation frame updates via `requestAnimationFrame`, throttle resize listeners, and avoid `document.body`-wide reflows during ticks.
+4. **Offscreen & Long-Document Optimization**: Apply `content-visibility: auto` + `contain-intrinsic-size` on heavy offscreen sections/tables, keep inline `<svg>` node counts lean, and disable decorative ambient noise/blur layers cleanly on `@media (prefers-reduced-motion: reduce)` or small mobile viewports when needed to preserve 60fps (`<= 16.6ms` per frame).
+
+---
+
+## 1. Visual Philosophy: Four Coordinated Layers (Performance-Bounded Material Expression)
+
+Reject flat generic SaaS cards and dark-only neon themes. Combine the user-chosen `DESIGN.md` palette/surface language across four coordinated layers while keeping GPU compositing fast:
 
 1. **Depth Plane（深层背板, `z-index: 0`）**:
    - Fixed full-viewport backdrop with subtle coordinate grid lines (`--bg-grid-line`) or warm/airy ambient glow drawn strictly from the project `DESIGN.md`.
    - Oversized quiet engineering watermark typography (`depth-watermark`, `font-family: var(--font-mono)`, `opacity ~0.04`).
-   - Optional subtle procedural SVG fractal-noise overlay (`frosted-grain-overlay`) imparting matte paper/stone grain instead of glossy plastic.
-2. **Material Hybrid: Gaussian Blur Floating Chrome + Matte Hairline Surfaces**:
-   - **No Liquid Glass**: Never stack specular liquid-refraction rims or glossy wet-glass overlays everywhere.
-   - Use **controlled Gaussian blur** (`backdrop-filter: blur(18px–28px)`) selectively on floating navigation pills, docks, or drawers, paired cleanly with **matte elevated surfaces** (`--surface-card`, `--surface-elevated`) framed by crisp hairline borders (`--border-subtle`) and grounded shadows (`--shadow-card`, `--shadow-float`).
+   - Optional lightweight static SVG fractal-noise overlay (`frosted-grain-overlay`) imparting matte paper/stone grain (never animate SVG noise filters continuously).
+2. **Material Hybrid: Gaussian Blur, Matte Hairline & Optional Liquid Glass**:
+   - Choose the surface finish dictated by project `DESIGN.md`: **matte elevated surfaces** (`--surface-card`, `--surface-elevated`) with crisp hairline borders (`--border-subtle`), **localized Gaussian blur** (`backdrop-filter: blur(18px–24px)`) on floating navigation pills/docks, and/or **Liquid Glass** translucent specular accents where aesthetically appropriate—always respecting the **Section 0 bounded layer budget**.
 3. **Positive vs. Negative Depth Differentiation（重量与正负深度分化）**:
    - **Floating Gaussian-Blur Pill / Dock（悬浮高斯模糊导航栏）**: Uses `backdrop-filter: blur(22px–24px)` with `white-space: nowrap` single-row desktop geometry; collapses cleanly at `max-width: 980px`.
    - **Elevated Hairline Content Surfaces（发丝线质感内容面板）**: Sit cleanly above the backdrop with generous whitespace and WCAG AA >= 4.5:1 text contrast.
@@ -121,4 +131,4 @@ Instead of dumping sliders and prose into plain 2-column boxes, structure rich i
 3. **Collision-Free SVG/Canvas**: Never cram long Chinese labels inside narrow bars; read theme colors via `getComputedStyle(document.documentElement)` and repaint on theme/OS `matchMedia` change; never measure `clientWidth` inside hidden `display: none` tabs (use fixed logical `viewBox`).
 4. **Automated + Browser Gate**:
    - Run `python scripts/doc_audit.py audit-html <file>.html --output audit_html.json` (must pass `node --check`, zero missing IDs/handlers, Gaussian blur + recessed tactile depth + adaptive theme checks, `tabular-nums`, `reduced-motion`, zero hardcoded dark hex in JS).
-   - When `chrome-devtools` MCP is available, inspect desktop (`1280×800`) and mobile (`390×844`) viewports, test every tab/button/slider/theme switch, and confirm zero `console.error` or horizontal overflow.
+   - When `chrome-devtools` MCP is available, inspect desktop (`1280×800`) and mobile (`390×844`) viewports, test every tab/button/slider/theme switch, verify smooth 60fps interaction (check performance trace / absence of layout-thrashing long frames), and confirm zero `console.error` or horizontal overflow.
