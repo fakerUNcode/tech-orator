@@ -5,11 +5,9 @@ description: >-
   beginner-friendly technical documentation, research tutorials, experiment
   stage reports, mechanism-first PPT decks, modular+line-by-line annotated code,
   and tactile interactive HTML demos (user-chosen VoltAgent/awesome-design-md
-  DESIGN.md systems, Gaussian blur floating controls + matte surfaces, no
-  Liquid Glass, plus intelligent 2-4 skill orchestration across 10 visual craft
-  skills: hallmark, taste-skill, ui-ux-pro-max, scroll-world, frontend-slides,
-  jakub-skill, diagram-design, archify, ai-website-cloner, and Google
-  stitch-skills); enforce theme-first exposition (what problem we solve & how),
+  DESIGN.md systems, performance-first UI rendering with optional Liquid Glass
+  or Gaussian blur + matte surfaces); enforce theme-first exposition (what
+  problem we solve & how),
   separation of abstract algorithm docs from in-source code explanations,
   universally portable Markdown (no blockquote-nested tables or Typora-specific
   syntax), zero-regression coding, global Git governance (pre-commit -> PR
@@ -37,7 +35,7 @@ Core philosophy (v4):
    - **Q2 — 为什么这么设计 & 反面推演（Why & Counterfactual）**: Explain why this exact structure/sign/bound is used AND show concretely what breaks if you remove it or push parameters to extremes (e.g., $k_\sigma = 0$ vs $k_\sigma = 2.0$, or `-` vs `+`).
    - **Q3 — 解决什么具体问题（What Problem It Solves）**: Tie it directly to the physical or statistical failure mode it prevents.
    - **Q4 — 对比数值手算 + 生动类比（Contrasting Numerical Walkthrough & Vivid Analogy）**: Plug in at least **2 contrasting scenarios** (e.g., calm vs stormy channel) with complete step-by-step arithmetic and an everyday analogy so a beginner can verify the behavior by hand.
-6. **DESIGN.md-Driven Visual Craft & 10-Skill Intelligent Orchestration（基于 `VoltAgent/awesome-design-md` 由用户选定设计风格 + 十维视觉技能智能组合编排 + 高斯模糊悬浮控件 + 禁用液态玻璃）**: Before building any PPT deck, visual figure suite, landing page, architecture map, prototype, or interactive HTML demo, **ALWAYS ask the user which design system / palette from `VoltAgent/awesome-design-md` (or reference URL via `ai-website-cloner`) they prefer**—never hardcode a fixed default color scheme! Then consult [references/visual_skills_orchestrator.md](references/visual_skills_orchestrator.md) (or run `scripts/select_visual_skills.py`) to **intelligently select 2–4 synergistic skills** from the 10-skill visual suite (`hallmark`, `taste-skill`, `ui-ux-pro-max`, `scroll-world`, `frontend-slides`, `jakub-skill`, `diagram-design`, `archify`, `ai-website-cloner`, `stitch-skills`) using dual-mode execution (native delegation when installed locally, built-in distilled craft fallback otherwise). Codify the chosen design system in a project-root `DESIGN.md` following [references/design_md_standard.md](references/design_md_standard.md) (YAML tokens + 9 canonical sections) alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md): **strictly ban Liquid Glass（严禁再使用液态玻璃）**; retain **localized Gaussian blur (`backdrop-filter: blur(...)`)** on floating controls/rails paired with crisp matte/hairline surfaces, positive/negative recessed depth, light/dark dual themes, and zero-bug state-machine engineering.
+6. **DESIGN.md-Driven Visual Craft & Performance-First Prerequisite（基于 `VoltAgent/awesome-design-md` 的 `DESIGN.md` 设计驱动 + 性能优先前提）**: Before building any PPT deck, visual figure suite, or interactive HTML demo, **ALWAYS ask the user which design system / palette from `VoltAgent/awesome-design-md` (or hybrid aesthetic) they prefer**—never hardcode a fixed default color scheme! Codify the chosen design system in a project-root `DESIGN.md` following [references/design_md_standard.md](references/design_md_standard.md) (YAML tokens + 9 canonical sections) alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md). Material expression (Gaussian blur floating controls, matte/hairline surfaces, or **Liquid Glass** when fitting the chosen aesthetic) is unrestricted **under one mandatory prerequisite: performance MUST be thoroughly optimized** (GPU-composited `transform`/`opacity` animations, bounded `backdrop-filter` / filter layer count to maintain smooth 60fps, zero layout thrashing, `content-visibility: auto` on heavy sections, offline self-contained assets with zero blocking CDNs, and `prefers-reduced-motion` fallback).
 7. **Automated & Runtime Pre-Delivery Gate（自动化与真机运行时质检门禁）**: Run `scripts/doc_audit.py` on Markdown (`--strict-jargon --check-depth`), HTML demos (`audit-html`), and annotated source code (`audit-code`), AND verify live interactive HTML in `chrome-devtools` MCP when available.
 8. **Mechanism-First PPT Philosophy（算法机制导向 PPT 编写哲学）**: Follow [references/mechanism_first_ppt_philosophy.md](references/mechanism_first_ppt_philosophy.md)—showcase only core problem, core mechanism, and primary evidence with zero system bloat.
 9. **Zero-Regression Coding, Git Governance, China Mirror-First & Non-C-Drive Storage Rule（零回归编程、Git 治理、境内镜像优先与非系统盘存储准则）**: Follow [references/engineering_and_git_guardrails.md](references/engineering_and_git_guardrails.md)—regression-first verification, anonymous `*@users.noreply.github.com` commits, secret blocking, protected `main` via `pre-commit -> GitHub PR (Squash & Merge)`, China mainland mirror-first package downloads, non-C-drive dev tool/cache placement (`D:\office-tools\dev tool`), and **mandatory user confirmation before downloading tools/models or generating large files**.
@@ -49,10 +47,10 @@ Core philosophy (v4):
 
 - **Python 3.8+** standard library only (`argparse`, `ast`, `json`, `re`, `subprocess`, `sys`, `tempfile`, `pathlib`).
 - **Node.js** (`node --check`, optional): used automatically by `audit-html` to syntax-check inline `<script>` blocks.
-- **Referenced & Orchestrated Skills (MUST reuse / route when applicable)**:
-  - `frontend-design`: Use alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) for interactive HTML demos.
-  - **Visual Craft 10-Skill Suite** ([references/visual_skills_orchestrator.md](references/visual_skills_orchestrator.md)): Dynamically route 2–4 complementary skills per scenario across `hallmark`, `taste-skill`, `ui-ux-pro-max`, `scroll-world`, `frontend-slides`, `jakub-skill`, `diagram-design`, `archify`, `ai-website-cloner`, and `stitch-skills` (delegating to installed external `SKILL.md` / Stitch MCP when present, or using built-in distilled craft checklists seamlessly).
-  - `chrome-devtools` (MCP): Use for live runtime verification of interactive HTML demos and URL computed-style reconnaissance (`ai-website-cloner`).
+- **Referenced Skills (MUST reuse when applicable)**:
+  - `frontend-design`: Use alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) and project `DESIGN.md` for interactive HTML demos.
+  - `diagram-design` & `archify` (optional research/industrial diagramming tools): Use strictly for technical schematics, data charts, and codebase/system architecture diagrams, **inheriting colors/typography exclusively from project `DESIGN.md`** (never overriding `DESIGN.md` aesthetics).
+  - `chrome-devtools` (MCP): Use for live runtime verification and performance profiling of interactive HTML demos.
   - `generative_ui`: Use instead of standalone `.html` files only when the user specifically requests a compact (`<= 450px`) inline chat widget.
 
 ## Quick Start
@@ -65,9 +63,8 @@ Core philosophy (v4):
    ```bash
    python scripts/doc_audit.py audit-md path/to/doc.md --strict-jargon --check-depth --output audit_md.json
    ```
-3. Route the optimal 2–4 visual craft skill combo for any HTML demo, Web PPT, editorial diagram, interactive architecture map, 3D scroll landing page, or prototype, then build and audit:
+3. Build any companion interactive HTML demo following `DESIGN.md` + [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) + `frontend-design` (with performance optimization verified), then audit:
    ```bash
-   python scripts/select_visual_skills.py --task "your visual task description"
    python scripts/doc_audit.py audit-html path/to/demo.html --output audit_html.json
    ```
 
@@ -92,9 +89,8 @@ Core philosophy (v4):
 ### 5. Put Code Explanations Where They Belong: Modular + Line-by-Line Source Comments
 - Follow [references/code_annotation_standard.md](references/code_annotation_standard.md) inside the actual `.py` / source files: file-level problem & algorithm overview + modular section headers + line-by-line `【语法】/【释义】/【原理】` comments, verified with `py_compile` + AST equivalence (zero logic change).
 
-### 6. Route Visual Craft Skills, Build `DESIGN.md`-Driven Deliverables & Run Pre-Delivery Gates
-- Ask the user which `VoltAgent/awesome-design-md` style/palette (or reference URL) to adopt, then consult [references/visual_skills_orchestrator.md](references/visual_skills_orchestrator.md) or run `python scripts/select_visual_skills.py --task "<desc>"` to select the optimal 2–4 skill combination for the scenario (e.g., `frontend-slides` + `diagram-design` + `taste-skill` + `jakub-skill` for Web PPTs; `archify` + `diagram-design` + `jakub-skill` for interactive logic maps; `scroll-world` + `taste-skill` + `hallmark` + `jakub-skill` for 3D scrollytelling landing pages).
-- Codify tokens in project-root `DESIGN.md` and enforce `tech-orator` guardrails above all external skill defaults (no Liquid Glass; localized Gaussian blur floating controls + matte hairline surfaces; light/dark dual themes; mechanism-first PPT discipline).
+### 6. Build Performance-First, `DESIGN.md`-Driven Demos & Run Pre-Delivery Gates
+- Ask the user which `VoltAgent/awesome-design-md` style/palette to adopt, codify it in `DESIGN.md`, and follow [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) for any HTML demo (Gaussian blur, matte surfaces, or Liquid Glass as specified by `DESIGN.md`, with performance strictly optimized: GPU-composited animations, bounded blur/filter layers, zero layout thrashing, and `prefers-reduced-motion` support).
 - Run `doc_audit.py` (`audit-md --strict-jargon --check-depth`, `audit-code`, `audit-html`) and fix all issues until `passed: true`.
 
 ## CLI Reference
@@ -114,15 +110,6 @@ Audits a Python source file for syntax validity (`py_compile`), module-level arc
 ### `audit-html`
 Audits a standalone HTML demo for Gaussian blur + recessed tactile depth & dual-theme tokens, offline quality, SVG `viewBox`, DOM/handler integrity, and `node --check` JS syntax.
 - `--output <path>` (**required**): Output JSON report path.
-
-### `select_visual_skills.py`
-Intelligent scenario router and local installation detector for the 10 integrated visual craft skills (`scripts/select_visual_skills.py`):
-- `--task "<description>"`: Match free-form Chinese/English prompt (including ASR aliases) to the optimal 2–4 skill combo and 4-stage pipeline.
-- `--scenario <id>`: Query a specific preset (`interactive-demo`, `html-slides`, `editorial-diagram`, `interactive-architecture`, `scroll-3d-landing`, `url-color-clone`, `rapid-prototype`, `full-design-system`, `de-slop-polish`, `doc-plus-visuals`).
-- `--url <https://...>`: Inject `ai-website-cloner` computed-style extraction into Stage A.
-- `--check-installed` / `--list`: Inspect which upstream skills exist locally (`installed` vs `builtin-fallback`) or list all 10 skills & presets.
-- `--update` / `--dry-run`: Safely `git pull --ff-only` all clean git-backed local skill repositories (skipping repos with uncommitted edits).
-- `--json` / `--output <path>`: Emit structured JSON output.
 
 ## Troubleshooting
 
