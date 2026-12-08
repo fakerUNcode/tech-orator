@@ -1,6 +1,6 @@
 # Gaussian Blur Floating Controls + Tactile Matte HTML Pattern (`DESIGN.md`-Driven)
 
-Every standalone interactive principle demo or presentation in `tech-orator` MUST pair the user-selected [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) `DESIGN.md` visual system with **localized Gaussian blur floating controls + crisp matte/hairline tactile surfaces**, **strictly avoiding Liquid Glass（严禁再使用液态玻璃风格）**, while maintaining Light/Dark dual themes and bug-free simulation engineering.
+Every standalone interactive principle demo or presentation in `tech-orator` MUST pair the user-selected [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) `DESIGN.md` visual system with **localized Gaussian blur floating controls + crisp matte/hairline tactile surfaces**, **strictly avoiding Liquid Glass（严禁再使用液态玻璃风格）**, while maintaining Light/Dark dual themes, bug-free simulation engineering, and scenario-matched craft elevation from [visual_skills_orchestrator.md](visual_skills_orchestrator.md) (e.g., `taste-skill` composition, `hallmark` anti-slop gate, `diagram-design` editorial SVG, `archify` interactive architecture, `scroll-world` scrollytelling, and `jakub-skill` micro-interaction polish).
 
 ---
 

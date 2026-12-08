@@ -29,3 +29,9 @@ A technical or research presentation must focus **exclusively on the core proble
 6. **Main Experimental Evidence**: Primary comparison chart + ablation table proving each mechanism's gain.
 7. **End-to-End Impact & Case Study**: Downstream accuracy/failure-rate reduction + concrete rescued example.
 8. **Summary & Future Trajectory**: 3-point mechanism takeaway + cross-domain generalization path.
+
+---
+
+## Visual Execution Synergy (HTML Presentation Decks)
+
+When delivering a talk as an interactive HTML slide deck, pair this philosophy with the **`html-slides` combo** in [visual_skills_orchestrator.md](visual_skills_orchestrator.md): `frontend-slides` (16:9 keyboard/print slide architecture) + `diagram-design` (publication-grade inline SVG mechanism figures) + `taste-skill` (whitespace & focal hierarchy) + `jakub-skill` (typography kerning & restrained transitions)—while strictly preserving the Mechanism-First rule above.
