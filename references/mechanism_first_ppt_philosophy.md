@@ -18,6 +18,9 @@ A technical or research presentation must focus **exclusively on the core proble
 4. **Evidence Must Directly Answer the Core Claim**:
    - Show only the 1–2 primary comparison charts/tables + ablations that prove each algorithmic component matters.
    - Include at least one concrete **Before vs. After Case Study** comparing baseline failure against the proposed mechanism's rescue.
+5. **Formal Academic Tone & Zero Invented Buzzwords (Academic Reports/Decks Only)**:
+   - Applies strictly to formal academic presentations (advisor briefings, group meetings, milestone/defense decks); does **not** restrict vivid analogies or informal pedagogical phrasing in beginner study docs or teaching notes.
+   - Never coin flashy, pretentious self-invented labels or empty AI packaging phrases (e.g., `"风险预算编排"`, `"确定性硬掩码"`, `"赋能"`, `"抓手"`, `"多维闭环"`). Use established domain/protocol terminology only for standard concepts, and state your own algorithm mechanisms and constraints directly in plain, objective academic wording.
 
 ## Recommended 8-Slide Research Deck Blueprint
 

@@ -10,7 +10,9 @@ description: >-
   problem we solve & how),
   separation of abstract algorithm docs from in-source code explanations,
   universally portable Markdown (no blockquote-nested tables or Typora-specific
-  syntax), zero-regression coding, global Git governance (pre-commit -> PR
+  syntax), formal academic reporting without invented buzzwords (academic
+  reports only, not learning docs), zero-regression coding, global Git
+  governance (pre-commit -> PR
   Squash & Merge), China mirror-first downloading, and non-C-drive dev storage
   with mandatory ask-before-download/large-file guardrails.
 ---
@@ -42,6 +44,10 @@ Core philosophy (v4):
 10. **Universal Portable Markdown & Anti-Fragile-Nesting Rule（通用兼容 Markdown 与禁止非常规嵌套准则）**: Every generated Markdown document MUST use **maximally portable CommonMark + GFM + standard KaTeX/LaTeX syntax** so it renders cleanly across GitHub, VS Code, Obsidian, Typora, ColaMD, Pandoc, and other mainstream editors:
     - **Avoid blockquote-nested tables & fragile block nesting（禁止引用嵌套表格等非常规表达）**: Do **NOT** put GFM tables (`> | ... |`), display math blocks (`> $$...$$`), or complex multi-block structures inside blockquotes (`>`). Close the blockquote first, add a blank line, and place standard top-level GFM tables and standalone `$$...$$` display math blocks directly below it.
     - **Portable math & inline syntax only（仅用普适公式与标准格式，拒绝软件私有写法）**: Use standard inline math `$...$` (no space immediately inside `$`, no `\(...\)` or `\[...\]` unless required by a target platform) and standalone-line `$$` fenced display blocks (never `> $$` or bare `\begin{equation}` without `$$`). Do **NOT** use Typora-proprietary or editor-specific extensions such as `[TOC]`, `==highlight==`, `^sup^`, `~sub~`, or custom callout directives; use standard `**bold**`, `*italic*`, `` `code` ``, fenced ` ```lang `, standard GFM tables, and standard HTML `<sup>`/`<sub>` when superscript/subscript is needed outside LaTeX math.
+11. **Formal Academic Reporting & Anti-Buzzword Rule — Academic Reports Only, NOT Learning Docs（正规学术汇报与禁造词准则：仅限学术汇报，不约束学习文档）**:
+    - **Strict Scope Boundary（明确适用边界）**: This rule applies **EXCLUSIVELY** to formal academic reports and presentations facing advisors, group meetings, or reviewers—such as monthly reports (月报), biweekly reports (双周汇报), formal research summaries, advisor briefings, academic/group-meeting PPT decks & speaker scripts, and formal next-step research plan reports. It does **NOT** apply to beginner tutorials, self-study guides, learning notes, concept explainers, or interactive teaching demos (those learning materials may continue using vivid analogies, intuitive pedagogical nicknames, and beginner-friendly framing freely).
+    - **No Invented "Fancy" Buzzwords or AI-Flavored Packaging（严禁杜撰“高大上”自编词汇与 AI 包装套话）**: In formal academic reports, NEVER coin pretentious, marketing-style self-invented names, flashy framework labels, or hollow AI-style clichés (e.g., `"风险预算编排"`, `"确定性硬掩码"`, `"赋能"`, `"抓手"`, `"多维闭环"`, `"体系化突破"`).
+    - **Plain, Rigorous Academic Prose & Explicit Standard vs. Method Separation（正规朴实学术文风 + 严格区分协议标准与自身方法）**: Use recognized domain/protocol standard terminology (e.g., 3GPP, O-RAN, IEEE, ML standard terms) strictly by their established names. When describing your own algorithm mechanisms, engineering constraints, or design choices, state directly in plain, objective academic prose *what problem is addressed, what inputs/outputs are used, how it works, and what its measured boundaries are*—without dressing ordinary mechanisms up as invented jargon.
 
 ## Dependencies
 
