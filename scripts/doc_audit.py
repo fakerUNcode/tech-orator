@@ -1,14 +1,15 @@
 """
 Zero-dependency CLI auditor for beginner-friendly technical documentation,
-annotated Python source code, and Optical Acrylic HTML demos.
+annotated Python source code, and performance-first DESIGN.md HTML demos.
 Subcommands:
-  - audit-md  : Check inline abbreviation expansions, unexplained jargon, and v3 theme-first depth.
+  - audit-md  : Check inline abbreviation expansions, unexplained jargon, portability, and v4 theme-first depth.
   - audit-code: Check Python syntax, module docstring, modular headers, and tri-partite comments.
-  - audit-html: Check adaptive light/dark theme support, Optical Acrylic depth, DOM/handler integrity, and JS syntax.
+  - audit-html: Check adaptive light/dark theme support, performance-first guardrails, DOM/handler integrity, and JS syntax.
 """
 
 import argparse
 import ast
+import io
 import json
 import os
 import py_compile
@@ -17,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tokenize
 from pathlib import Path
 
 
@@ -93,22 +95,39 @@ def audit_markdown(
     lines = raw_text.splitlines()
     terms = sorted(set(extract_glossary_terms(lines) + extra_terms), key=len, reverse=True)
 
-    in_code = False
+    code_fence: str | None = None
     in_math = False
     in_glossary = False
+    expanded_in_para: set[str] = set()
     abbr_issues: list[dict] = []
     jargon_warnings: list[dict] = []
     portability_warnings: list[dict] = []
 
     for idx, line in enumerate(lines, 1):
         s = line.strip()
-        if s.startswith("```"):
-            in_code = not in_code
+        if code_fence is None:
+            m_fence = re.match(r"^(`{3,}|~{3,})", s)
+            if m_fence:
+                code_fence = m_fence.group(1)
+                expanded_in_para.clear()
+                continue
+        else:
+            fence_char = code_fence[0]
+            if re.match(rf"^{re.escape(fence_char)}{{{len(code_fence)},}}\s*$", s):
+                code_fence = None
             continue
+
         if s == "$$":
             in_math = not in_math
+            expanded_in_para.clear()
             continue
-        if in_code or in_math:
+        if not in_math and s.startswith("$$") and "$$" not in s[2:]:
+            in_math = True
+            expanded_in_para.clear()
+            continue
+        if in_math:
+            if s.endswith("$$"):
+                in_math = False
             continue
 
         # Portability checks: discourage fragile container nesting and editor-proprietary Markdown extensions.
@@ -185,7 +204,11 @@ def audit_markdown(
             or s.startswith("| 符号")
             or s.startswith("| 概念")
         ):
+            expanded_in_para.clear()
             continue
+
+        if s.startswith(">") or s.startswith("|") or re.match(r"^(?:[-*+]|\d+\.)\s+", s):
+            expanded_in_para.clear()
 
         cleaned = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", line)
         cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
@@ -194,6 +217,8 @@ def audit_markdown(
 
         matched_spans: list[tuple[int, int]] = []
         for t in terms:
+            if t in expanded_in_para:
+                continue
             pat = r"(?<![A-Za-z0-9-])" + re.escape(t) + r"(?![A-Za-z0-9-])"
             m = re.search(pat, cleaned)
             if not m:
@@ -202,7 +227,9 @@ def audit_markdown(
                 continue
             matched_spans.append((m.start(), m.end()))
             after = cleaned[m.end() :]
-            if not re.match(r"^(\*\*)?\s*[（(][A-Za-z0-9][^）)]*[，,][^）)]+[）)]", after):
+            if re.match(r"^(\*\*)?\s*[（(][A-Za-z0-9][^）)]*[，,][^）)]+[）)]", after):
+                expanded_in_para.add(t)
+            else:
                 if t == "AI" and re.search(r"Real-Time AI|NextG", cleaned):
                     continue
                 abbr_issues.append(
@@ -297,11 +324,29 @@ def audit_code(py_path: Path, min_comment_ratio: float = 0.15) -> tuple[dict, in
     has_module_docstring = bool(tree is not None and ast.get_docstring(tree))
     lines = source.splitlines()
     non_empty = [ln for ln in lines if ln.strip()]
+
+    # Extract actual comment tokens so string literals/docstrings cannot spoof comment checks.
+    comment_tokens: list[str] = []
+    if syntax_ok:
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+                if tok.type == tokenize.COMMENT:
+                    comment_tokens.append(tok.string)
+        except tokenize.TokenError:
+            comment_tokens = [ln.strip() for ln in non_empty if ln.strip().startswith("#")]
+    else:
+        comment_tokens = [ln.strip() for ln in non_empty if ln.strip().startswith("#")]
+
+    comments_text = "\n".join(comment_tokens)
     comment_lines = [ln for ln in non_empty if ln.strip().startswith("#")]
     comment_ratio = len(comment_lines) / max(1, len(non_empty))
 
-    has_modular_headers = bool(re.search(r"#\s*={10,}|#\s*-{10,}|模块[一二三四五六七八九十0-9]", source))
-    has_tripartite_markers = all(tag in source for tag in ("【语法】", "【释义】", "【原理】"))
+    has_modular_headers = bool(
+        re.search(r"#\s*={10,}|#\s*-{10,}|模块[一二三四五六七八九十0-9]", comments_text)
+    )
+    has_tripartite_markers = all(
+        tag in comments_text for tag in ("【语法】", "【释义】", "【原理】")
+    )
 
     checks = {
         "syntax_ok": syntax_ok,
@@ -351,25 +396,53 @@ def audit_html(html_path: Path) -> tuple[dict, int]:
             if os.path.exists(tmp_js):
                 os.remove(tmp_js)
 
-    ids_in_html = set(re.findall(r'id="([^"]+)"', html))
-    ids_in_js = set(re.findall(r"getElementById\(['\"]([^'\"]+)['\"]\)", inline_js))
+    ids_in_html = set(re.findall(r"""id\s*=\s*['"]([^'"]+)['"]""", html))
+    ids_in_js = set(re.findall(r"""getElementById\(\s*['"]([A-Za-z0-9_-]+)['"]\s*\)""", inline_js))
     missing_ids = sorted(ids_in_js - ids_in_html)
 
-    handlers_in_html = set(re.findall(r'on(?:click|input|change)="([A-Za-z0-9_]+)\(', html))
-    funcs_in_js = set(re.findall(r"function\s+([A-Za-z0-9_]+)\s*\(", inline_js))
+    handlers_in_html = set(
+        re.findall(r"""on(?:click|input|change|submit)\s*=\s*['"]([A-Za-z0-9_]+)\(""", html)
+    )
+    funcs_in_js = set(re.findall(r"(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\(", inline_js))
+    funcs_in_js |= set(
+        re.findall(
+            r"(?:const|let|var)\s+([A-Za-z0-9_]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z0-9_]+)\s*=>",
+            inline_js,
+        )
+    )
+    funcs_in_js |= set(re.findall(r"window\.([A-Za-z0-9_]+)\s*=", inline_js))
     missing_handlers = sorted(handlers_in_html - funcs_in_js)
 
     theme_checks = {
-        "has_color_scheme_meta": 'name="color-scheme"' in html,
+        "has_color_scheme_meta": bool(re.search(r"""name\s*=\s*['"]color-scheme['"]""", html)),
         "has_prefers_dark_media": "@media (prefers-color-scheme: dark)" in html,
-        "has_data_theme_dark": 'data-theme="dark"' in html,
+        "has_data_theme_dark": bool(re.search(r"""data-theme\s*=\s*['"]dark['"]""", html)),
         "has_match_media_listener": "matchMedia" in inline_js,
     }
 
-    optical_acrylic_checks = {
-        "has_backdrop_filter": "backdrop-filter" in html,
-        "has_recessed_depth": "--recess-inner-shadow" in html,
+    styles_text = "\n".join(re.findall(r"<style(?:\s+[^>]*)?>(.*?)</style>", html, flags=re.S))
+    keyframes_blocks = re.findall(r"@keyframes\s+[^{]+\{(.*?)\}\s*\}", styles_text, flags=re.S)
+    keyframes_text = "\n".join(keyframes_blocks)
+    layout_anim_match = bool(
+        re.search(
+            r"(?:^|[;{\s])(?:width|height|top|left|right|bottom|margin(?:-\w+)?|padding(?:-\w+)?|box-shadow)\s*:",
+            keyframes_text,
+            flags=re.I,
+        )
+    )
+    backdrop_blur_count = len(re.findall(r"backdrop-filter\s*:", styles_text, flags=re.I))
+
+    performance_checks = {
         "has_reduced_motion": "prefers-reduced-motion" in html,
+        "no_layout_thrashing_keyframes": not layout_anim_match,
+        "bounded_backdrop_blur": backdrop_blur_count <= 12,
+        "no_external_blocking_cdn": not bool(
+            re.search(
+                r"""<(?:script[^>]+src|link[^>]+rel\s*=\s*['"]stylesheet['"][^>]+href)\s*=\s*['"]https?://""",
+                html,
+                flags=re.I,
+            )
+        ),
     }
 
     quality_checks = {
@@ -386,7 +459,7 @@ def audit_html(html_path: Path) -> tuple[dict, int]:
         and len(missing_ids) == 0
         and len(missing_handlers) == 0
         and all(theme_checks.values())
-        and all(optical_acrylic_checks.values())
+        and all(performance_checks.values())
         and all(quality_checks.values())
     )
     report = {
@@ -396,7 +469,8 @@ def audit_html(html_path: Path) -> tuple[dict, int]:
         "missing_ids": missing_ids,
         "missing_handlers": missing_handlers,
         "theme_checks": theme_checks,
-        "optical_acrylic_checks": optical_acrylic_checks,
+        "performance_checks": performance_checks,
+        "backdrop_blur_count": backdrop_blur_count,
         "quality_checks": quality_checks,
         "passed": passed,
     }

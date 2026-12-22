@@ -14,7 +14,7 @@
 4. **拒绝机械注释，彻底落实零前置假设**：文首附集中术语对照表，正文中**每一段话、独立列表条目与表格行**首次出现专业缩写时均按 `缩写（英文全称，中文译名）` 展开；**严禁只给机械括号翻译或一句口号了事**，凡出现公式、复合表达式、统计检验或非日常中文概念，必须结合功能解释与生活类比让零基础读者一听就懂。
 5. **公式“四问讲透法” + 易混边界显式纠偏**：每条核心公式与方法机制必须讲清**① 它是什么与零幽灵符号（全量交代所有中间量与单位）→ ② 为什么这么设计 & 反面推演（不这么做或参数走极端会怎样崩）→ ③ 解决什么具体痛点 → ④ 对比数值手算 + 一句生动类比**；用不等式链与多维对照表主动区分易混尺度。
 6. **基于 `VoltAgent/awesome-design-md` 的 `DESIGN.md` 设计驱动 + 性能优先前提（支持液态玻璃与高斯模糊按需选用）**：不再预设硬编码配色方案，也不再引入多审美技能混编冲突；每当新建 PPT、学术图表或交互式 HTML 演示时，**先主动询问用户选用 `awesome-design-md` 中的哪套设计语言与配色**（如 Gemini、Anthropic、Linear、Vercel、Stripe、Notion 等），落地项目根目录 `DESIGN.md`。材质上按 `DESIGN.md` 自由选用高斯模糊悬浮栏（`backdrop-filter: blur(...)`）、哑光质感或**液态玻璃（Liquid Glass）**，并把**前端性能优化作为所有设计的强制前提**（仅使用 GPU 合成属性动画、严格控制模糊/折射层数量与渲染面积避免掉帧、禁止布局抖动、长页面按需启用 `content-visibility: auto`、离线自包含零外链阻塞、浅/深双主题与减弱动态降级）。
-7. **自动化 + 真机运行时质检门禁**：零依赖 `scripts/doc_audit.py` 一体化支持 `audit-md`（术语 + 高危词 + v3 主线/演说深度检查）、`audit-code`（源码语法 + 模块化与三合一注释密度检查）与 `audit-html`（光学亚克力与 JS 语法检查）。
+7. **自动化 + 真机运行时质检门禁**：零依赖 `scripts/doc_audit.py` 一体化支持 `audit-md`（术语 + 高危词 + 可移植性 + v4 主线与深度检查）、`audit-code`（源码语法 + 模块化与真实注释中的三合一注释密度检查）与 `audit-html`（自适应双主题 + 性能优先门禁 + DOM/JS 语法检查）。
 8. **算法机制导向 PPT 编写哲学**：遵循 `references/mechanism_first_ppt_philosophy.md`——只展示核心问题与核心方法，讲明白机制与算法，严禁堆砌系统工程细节。
 9. **全局零回归编程、Git 治理与中国境内镜像优先下载准则**：遵循 `references/engineering_and_git_guardrails.md`——零回归验证、匿名邮箱与敏感文件拦截、`pre-commit -> GitHub PR Squash & Merge` 保护 `main` 分支、中国境内高速镜像优先（非镜像海外源前先向用户确认）。
 10. **通用兼容 Markdown 与禁止非常规嵌套准则**：文档编写禁止使用“引用嵌套表格（`> | ... |`）”、“引用嵌套块级公式（`> $$...$$`）”等非常规或脆弱嵌套写法，表格与块级公式一律放在独立顶层块中；所有公式与特殊格式统一采用最普适的标准 CommonMark + GFM + 标准 LaTeX（`$...$` 与独立行 `$$...$$`）写法，禁用 Typora 等软件自定义扩展语法（如 `[TOC]`、`==高亮==`、`^上标^`、`~下标~`），确保各大主流编辑器都能稳定正确渲染。
@@ -57,8 +57,8 @@ ln -s ~/.gemini/config/skills/tech-orator ~/.gemini/config/plugins/tech-orator
 # 3. 同步更新（一次 pull 同时更新 SKILL.md、references 与全局常驻 rules/AGENTS.md）
 git -C ~/.gemini/config/skills/tech-orator pull --ff-only
 
-# 1. 审计演说型 Markdown 文档（术语展开 + 高危词 + v3 主线与深度检查）
-python scripts/doc_audit.py audit-md path/to/doc.md --strict-jargon --check-depth --output audit_md.json
+# 1. 审计演说型 Markdown 文档（术语展开 + 高危词 + 可移植性 + v4 主线与深度检查）
+python scripts/doc_audit.py audit-md path/to/doc.md --strict-jargon --strict-portability --check-depth --output audit_md.json
 
 # 2. 审计源码模块化与逐行“语法/释义/原理”注释质量
 python scripts/doc_audit.py audit-code path/to/module.py --output audit_code.json

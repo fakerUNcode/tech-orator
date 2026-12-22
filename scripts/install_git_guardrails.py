@@ -19,16 +19,15 @@ case "$email" in
     ;;
 esac
 
-# Check staged filenames for sensitive files
-staged=$(git diff --cached --name-only)
-for f in $staged; do
+# Check staged filenames for sensitive files (preserve spaces in paths)
+git diff --cached --name-only | while IFS= read -r f; do
   case "$f" in
     .env|.env.*|*.pem|*.key|*.p12|*.pfx|*id_rsa*|*id_ed25519*|*settings.local.json)
       echo "[pre-commit blocked] Sensitive file staged: $f"
       exit 1
       ;;
   esac
-done
+done || exit 1
 exit 0
 """
 
