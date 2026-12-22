@@ -26,4 +26,4 @@ Before executing any of the following tasks, ALWAYS read `tech-orator`'s `SKILL.
    - Prefer China mainland mirrors first (`pip`/`uv`/`npm`/`cargo`/HuggingFace/PyTorch); place dev tools & caches on non-C-drive (`D:\office-tools\dev tool` on Windows) rather than polluting `C:`.
    - **Always ask the user before downloading tools/large dependencies or generating large files/artifacts** (state source, estimated size, and target path first).
 6. **Pre-delivery audit**:
-   - Run `scripts/doc_audit.py` (`audit-md`, `audit-code`, `audit-html`) whenever applicable before finalizing deliverables.
+   - Run `~/.gemini/config/skills/tech-orator/scripts/doc_audit.py` (`audit-md --strict-jargon --strict-portability --check-depth`, `audit-code`, `audit-html`) whenever applicable before finalizing deliverables.

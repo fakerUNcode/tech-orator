@@ -38,7 +38,7 @@ Core philosophy (v4):
    - **Q3 — 解决什么具体问题（What Problem It Solves）**: Tie it directly to the physical or statistical failure mode it prevents.
    - **Q4 — 对比数值手算 + 生动类比（Contrasting Numerical Walkthrough & Vivid Analogy）**: Plug in at least **2 contrasting scenarios** (e.g., calm vs stormy channel) with complete step-by-step arithmetic and an everyday analogy so a beginner can verify the behavior by hand.
 6. **DESIGN.md-Driven Visual Craft & Performance-First Prerequisite（基于 `VoltAgent/awesome-design-md` 的 `DESIGN.md` 设计驱动 + 性能优先前提）**: Before building any PPT deck, visual figure suite, or interactive HTML demo, **ALWAYS ask the user which design system / palette from `VoltAgent/awesome-design-md` (or hybrid aesthetic) they prefer**—never hardcode a fixed default color scheme! Codify the chosen design system in a project-root `DESIGN.md` following [references/design_md_standard.md](references/design_md_standard.md) (YAML tokens + 9 canonical sections) alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md). Material expression (Gaussian blur floating controls, matte/hairline surfaces, or **Liquid Glass** when fitting the chosen aesthetic) is unrestricted **under one mandatory prerequisite: performance MUST be thoroughly optimized** (GPU-composited `transform`/`opacity` animations, bounded `backdrop-filter` / filter layer count to maintain smooth 60fps, zero layout thrashing, `content-visibility: auto` on heavy sections, offline self-contained assets with zero blocking CDNs, and `prefers-reduced-motion` fallback).
-7. **Automated & Runtime Pre-Delivery Gate（自动化与真机运行时质检门禁）**: Run `scripts/doc_audit.py` on Markdown (`--strict-jargon --check-depth`), HTML demos (`audit-html`), and annotated source code (`audit-code`), AND verify live interactive HTML in `chrome-devtools` MCP when available.
+7. **Automated & Runtime Pre-Delivery Gate（自动化与真机运行时质检门禁）**: Run `scripts/doc_audit.py` on Markdown (`--strict-jargon --strict-portability --check-depth`), HTML demos (`audit-html`), and annotated source code (`audit-code`), AND verify live interactive HTML in `chrome-devtools` MCP when available.
 8. **Mechanism-First PPT Philosophy（算法机制导向 PPT 编写哲学）**: Follow [references/mechanism_first_ppt_philosophy.md](references/mechanism_first_ppt_philosophy.md)—showcase only core problem, core mechanism, and primary evidence with zero system bloat.
 9. **Zero-Regression Coding, Git Governance, China Mirror-First & Non-C-Drive Storage Rule（零回归编程、Git 治理、境内镜像优先与非系统盘存储准则）**: Follow [references/engineering_and_git_guardrails.md](references/engineering_and_git_guardrails.md)—regression-first verification, anonymous `*@users.noreply.github.com` commits, secret blocking, protected `main` via `pre-commit -> GitHub PR (Squash & Merge)`, China mainland mirror-first package downloads, non-C-drive dev tool/cache placement (`D:\office-tools\dev tool`), and **mandatory user confirmation before downloading tools/models or generating large files**.
 10. **Universal Portable Markdown & Anti-Fragile-Nesting Rule（通用兼容 Markdown 与禁止非常规嵌套准则）**: Every generated Markdown document MUST use **maximally portable CommonMark + GFM + standard KaTeX/LaTeX syntax** so it renders cleanly across GitHub, VS Code, Obsidian, Typora, ColaMD, Pandoc, and other mainstream editors:
@@ -67,7 +67,7 @@ Core philosophy (v4):
    ```
 2. Draft or revise Markdown following the Theme-First Exposition workflow and [references/writing_templates.md](references/writing_templates.md), then audit:
    ```bash
-   python scripts/doc_audit.py audit-md path/to/doc.md --strict-jargon --check-depth --output audit_md.json
+   python scripts/doc_audit.py audit-md path/to/doc.md --strict-jargon --strict-portability --check-depth --output audit_md.json
    ```
 3. Build any companion interactive HTML demo following `DESIGN.md` + [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) + `frontend-design` (with performance optimization verified), then audit:
    ```bash
@@ -97,7 +97,7 @@ Core philosophy (v4):
 
 ### 6. Build Performance-First, `DESIGN.md`-Driven Demos & Run Pre-Delivery Gates
 - Ask the user which `VoltAgent/awesome-design-md` style/palette to adopt, codify it in `DESIGN.md`, and follow [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) for any HTML demo (Gaussian blur, matte surfaces, or Liquid Glass as specified by `DESIGN.md`, with performance strictly optimized: GPU-composited animations, bounded blur/filter layers, zero layout thrashing, and `prefers-reduced-motion` support).
-- Run `doc_audit.py` (`audit-md --strict-jargon --check-depth`, `audit-code`, `audit-html`) and fix all issues until `passed: true`.
+- Run `doc_audit.py` (`audit-md --strict-jargon --strict-portability --check-depth`, `audit-code`, `audit-html`) and fix all issues until `passed: true`.
 
 ## CLI Reference
 
@@ -114,7 +114,7 @@ Audits a Python source file for syntax validity (`py_compile`), module-level arc
 - `--output <path>` (**required**): Output JSON report path.
 
 ### `audit-html`
-Audits a standalone HTML demo for Gaussian blur + recessed tactile depth & dual-theme tokens, offline quality, SVG `viewBox`, DOM/handler integrity, and `node --check` JS syntax.
+Audits a standalone HTML demo for dual-theme tokens, performance-first guardrails (GPU-composited `@keyframes`, bounded `backdrop-filter`, offline self-contained assets, `prefers-reduced-motion`), SVG `viewBox`, DOM/handler integrity, and `node --check` JS syntax.
 - `--output <path>` (**required**): Output JSON report path.
 
 ## Troubleshooting
