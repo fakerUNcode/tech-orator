@@ -18,7 +18,20 @@ A technical or research presentation must focus **exclusively on the core proble
 4. **Evidence Must Directly Answer the Core Claim**:
    - Show only the 1–2 primary comparison charts/tables + ablations that prove each algorithmic component matters.
    - Include at least one concrete **Before vs. After Case Study** comparing baseline failure against the proposed mechanism's rescue.
-5. **Formal Academic Tone & Zero Invented Buzzwords (Academic Reports/Decks Only)**:
+5. **Group-Meeting PPT Abstraction vs. Companion Study Guide Split（组会 PPT 抽象分层与配套扫盲文档分离铁律）**:
+   - **On-Slide PPT Scope（上台 PPT 只展示宏观主线与关键图表）**: Group-meeting and academic PPT decks MUST show **ONLY** abstract algorithms, architecture/flow diagrams, research direction/goals, and core result charts/tables.
+   - **Strictly Forbidden on Group-Meeting Slides（严禁搬上组会 PPT）**: Overly granular implementation details, exhaustive hyperparameter/variable tables, raw code snippets, full algebraic derivation walls, edge-case engineering minutiae, or fine-grained internal debugging logs.
+   - **Mandatory Companion Study Guide（具体内容一律下沉到配套扫盲文档）**: Put ALL concrete explanations—line-by-line mechanism intuition, symbol-by-symbol formula derivations, contrasting numerical hand calculations, exact parameter provenance, confusion-prevention tables, honest limitations, and advisor Q&A prep—into a **companion study guide（配套扫盲/学习文档）** so the presenter genuinely understands every detail of their own research *before* stepping up to speak.
+
+| Content Category | Group-Meeting PPT Slides | Companion Study Guide（配套扫盲文档） |
+|---|---|---|
+| Research direction, goals & stage positioning | YES — crisp 1-claim takeaway + roadmap diagram | YES — expanded context & bridge across stages |
+| Abstract algorithm & architecture/flow diagrams | YES — clean block/flow diagram + core intuition | YES — step-by-step walkthrough & edge-case behavior |
+| Core result charts & primary comparison tables | YES — key trends, main numbers, honest boundary note | YES — full breakdown, attribution & statistical caveats |
+| Granular formulas, symbol lists & hand calculations | NO — at most 1 concise conceptual equation | YES — full Four-Question teaching & 2-case arithmetic |
+| Implementation details, parameter provenance & Q&A prep | NO — never clutter slides | YES — exact source refs, trade-offs & advisor follow-ups |
+
+6. **Formal Academic Tone & Zero Invented Buzzwords (Academic Reports/Decks Only)**:
    - Applies strictly to formal academic presentations (advisor briefings, group meetings, milestone/defense decks); does **not** restrict vivid analogies or informal pedagogical phrasing in beginner study docs or teaching notes.
    - Never coin flashy, pretentious self-invented labels or empty AI packaging phrases (e.g., `"风险预算编排"`, `"确定性硬掩码"`, `"赋能"`, `"抓手"`, `"多维闭环"`). Use established domain/protocol terminology only for standard concepts, and state your own algorithm mechanisms and constraints directly in plain, objective academic wording.
 

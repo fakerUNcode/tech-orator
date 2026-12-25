@@ -69,6 +69,182 @@ class TestAuditMarkdown(unittest.TestCase):
         self.assertIn("typora_proprietary_toc", rules)
         self.assertIn("blockquote_nested_table", rules)
 
+    def test_first_occurrence_expansion_allows_subsequent_bare_terms(self) -> None:
+        md = (
+            "# 示例\n\n"
+            "第一段介绍 CSI（信道状态信息），再介绍信道质量指标。\n\n"
+            "第二段直接写 CSI。\n\n"
+            "- 列表项直接写 CSI 与 BSR。\n\n"
+            "| 列 | 说明 |\n"
+            "| --- | --- |\n"
+            "| 1 | 表格行里直接写 CSI 和 缓存状态报告（BSR） |\n\n"
+            "## 附录：术语速查\n"
+            "| 缩写 | 英文全称 | 中文译名 |\n"
+            "| --- | --- | --- |\n"
+            "| CSI | Channel State Information | 信道状态信息 |\n"
+            "| BSR | Buffer Status Report | 缓存状态报告 |\n"
+        )
+        # Note: BSR appears unexpanded in the list item BEFORE its prefix expansion in the table row.
+        report, code = doc_audit.audit_markdown(self._write_tmp(md), [], strict_jargon=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["abbreviation_issues_count"], 1)
+        self.assertEqual(report["abbreviation_issues"][0]["term"], "BSR")
+
+        md_ok = md.replace(
+            "- 列表项直接写 CSI 与 BSR。\n\n",
+            "- 列表项直接写 CSI 与 缓存状态报告（BSR）。\n\n",
+        ).replace("缓存状态报告（BSR） |", "BSR |")
+        report_ok, code_ok = doc_audit.audit_markdown(self._write_tmp(md_ok), [], strict_jargon=False)
+        self.assertEqual(code_ok, 0)
+        self.assertEqual(report_ok["abbreviation_issues_count"], 0)
+        self.assertEqual(report_ok["redundant_expansion_warnings_count"], 0)
+
+    def test_unexpanded_first_occurrence_reported_only_once(self) -> None:
+        md = (
+            "# 示例\n\n"
+            "第一行直接出现 CSI。\n\n"
+            "第二行再次出现 CSI。\n\n"
+            "第三行还是 CSI。\n\n"
+            "## 附录：术语速查\n"
+            "| 缩写 | 英文全称 | 中文译名 |\n"
+            "| --- | --- | --- |\n"
+            "| CSI | Channel State Information | 信道状态信息 |\n"
+        )
+        report, code = doc_audit.audit_markdown(self._write_tmp(md), [], strict_jargon=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["abbreviation_issues_count"], 1)
+        self.assertEqual(report["abbreviation_issues"][0]["term"], "CSI")
+        self.assertEqual(report["abbreviation_issues"][0]["line"], 3)
+
+    def test_glossary_position_appendix_vs_top(self) -> None:
+        filler = "\n".join(f"第 {i} 行说明性文字。" for i in range(45))
+        md_appendix = (
+            "# 长教程\n\n"
+            "首次介绍 CSI（信道状态信息）。\n\n"
+            f"{filler}\n\n"
+            "## 附录：术语速查\n"
+            "| 缩写 | 英文全称 | 中文译名 |\n"
+            "| --- | --- | --- |\n"
+            "| CSI | Channel State Information | 信道状态信息 |\n"
+        )
+        report_app, code_app = doc_audit.audit_markdown(self._write_tmp(md_appendix), [], strict_jargon=False)
+        self.assertEqual(code_app, 0)
+        self.assertEqual(report_app["glossary_position"], "appendix")
+        self.assertIn("CSI", report_app["terms_checked"])
+
+        md_top = (
+            "## 术语对照\n"
+            "| 缩写 | 英文全称 | 中文译名 |\n"
+            "| --- | --- | --- |\n"
+            "| CSI | Channel State Information | 信道状态信息 |\n"
+            "---\n\n"
+            "首次介绍 CSI（信道状态信息）。\n"
+        )
+        report_top, code_top = doc_audit.audit_markdown(self._write_tmp(md_top), [], strict_jargon=False)
+        self.assertEqual(code_top, 0)
+        self.assertEqual(report_top["glossary_position"], "top")
+
+    def test_non_glossary_heading_mentioning_term_not_treated_as_glossary(self) -> None:
+        md = (
+            "## 核心设计哲学（v5：首出展开 + 术语后置）\n\n"
+            "这里提到未展开的 CSI。\n"
+        )
+        report, code = doc_audit.audit_markdown(self._write_tmp(md), ["CSI"], strict_jargon=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["glossary_position"], "none")
+        self.assertEqual(report["abbreviation_issues_count"], 1)
+
+    def test_redundant_expansion_warning_on_three_or_more(self) -> None:
+        md = (
+            "# 复读测试\n\n"
+            "第一次写 CSI（信道状态信息）。\n\n"
+            "第二次又写 CSI（信道状态信息）。\n\n"
+            "第三次还写 CSI（信道状态信息）。\n\n"
+            "## 附录：术语速查\n"
+            "| 缩写 | 英文全称 | 中文译名 |\n"
+            "| --- | --- | --- |\n"
+            "| CSI | Channel State Information | 信道状态信息 |\n"
+        )
+        report, code = doc_audit.audit_markdown(self._write_tmp(md), [], strict_jargon=False)
+        self.assertEqual(code, 0)
+        self.assertEqual(report["redundant_expansion_warnings_count"], 1)
+        self.assertEqual(report["redundant_expansion_warnings"][0]["term"], "CSI")
+        self.assertEqual(report["redundant_expansion_warnings"][0]["count"], 3)
+
+    def test_readability_checks_nested_parens_and_long_sentence(self) -> None:
+        long_seg = "这是一句用来测试超长句拦截逻辑的说明文字" * 9
+        md = (
+            "# 可读性测试\n\n"
+            "这里有个主语（解释 A（解释 B））。\n\n"
+            f"{long_seg}。\n\n"
+            "这里有正常链接 [说明（备注）](https://example.com) 和 `foo((bar))`。\n\n"
+            "| 列 |\n"
+            "| --- |\n"
+            "| 表格里允许（解释 A（解释 B）） |\n"
+        )
+        report_warn, code_warn = doc_audit.audit_markdown(
+            self._write_tmp(md), [], strict_jargon=False, strict_readability=False
+        )
+        self.assertEqual(code_warn, 0)
+        rules = [w["rule"] for w in report_warn["readability_warnings"]]
+        self.assertEqual(rules.count("nested_parentheses"), 1)
+        self.assertEqual(rules.count("long_sentence"), 1)
+
+        report_strict, code_strict = doc_audit.audit_markdown(
+            self._write_tmp(md), [], strict_jargon=False, strict_readability=True
+        )
+        self.assertEqual(code_strict, 1)
+        self.assertFalse(report_strict["passed"])
+
+    def test_doc_type_tutorial_vs_report_depth_checks(self) -> None:
+        tutorial_md = (
+            "# 为什么会误判？\n\n"
+            "10 秒直觉版：好比看昨天的天气预报决定今天穿几件衣服。\n\n"
+            "如果不留安全余量，就会淋雨。\n\n"
+            "$$\n"
+            "y = x - 1\n"
+            "$$\n\n"
+            "假设 x = 5，代入后得到 y = 4。\n"
+        )
+        rep_tut, code_tut = doc_audit.audit_markdown(
+            self._write_tmp(tutorial_md),
+            [],
+            strict_jargon=False,
+            check_depth=True,
+            doc_type="tutorial",
+        )
+        self.assertEqual(code_tut, 0)
+        self.assertTrue(rep_tut["passed"])
+        self.assertNotIn("has_concise_code_index", rep_tut["depth_checks"])
+
+        rep_as_report, code_as_report = doc_audit.audit_markdown(
+            self._write_tmp(tutorial_md),
+            [],
+            strict_jargon=False,
+            check_depth=True,
+            doc_type="report",
+        )
+        self.assertEqual(code_as_report, 1)
+        self.assertFalse(rep_as_report["depth_checks"]["has_concise_code_index"])
+        self.assertFalse(rep_as_report["depth_checks"]["has_boundary_and_attribution"])
+
+        report_md = (
+            "## 结论摘要\n\n"
+            "核心问题与痛点：旧方法会导致误判。\n"
+            "本阶段采用保守余量方法，代价是占用额外资源，适用边界如下。\n\n"
+            "## 源码导航索引\n\n"
+            "对应源码文件：`module.py`。\n"
+        )
+        rep_ok, code_ok = doc_audit.audit_markdown(
+            self._write_tmp(report_md),
+            [],
+            strict_jargon=False,
+            check_depth=True,
+            doc_type="report",
+        )
+        self.assertEqual(code_ok, 0)
+        self.assertTrue(rep_ok["passed"])
+
 
 class TestAuditCode(unittest.TestCase):
     def _write_tmp(self, content: str) -> Path:
