@@ -350,6 +350,24 @@ def audit_markdown(
         ),
     }
 
+    concept_routing_signals = {
+        "has_inline_citations_or_refs": bool(
+            re.search(
+                r"出处|论文|et al\.|等人|SIGIR|ICLR|EMNLP|ACL|IEEE|源码见|见\s*`[^`]+\.py`|\]\([^)]*\.py\)",
+                raw_text,
+            )
+        ),
+        "has_optional_side_term_markers": bool(
+            re.search(r"可按需查阅|可查阅了解|不影响主线|不影响理解主线|可先跳过|选读", raw_text)
+        ),
+        "has_painless_forward_transitions": bool(
+            re.search(
+                r"现在不用背|先留个?印象|不用记公式|后面.*会展开|详见\s*\[?Chapter|见\s*\[?Chapter|第\s*\d+\s*章会",
+                raw_text,
+            )
+        ),
+    }
+
     if doc_type == "tutorial":
         depth_checks = {
             "has_problem_hook_or_theme": signals["has_problem_hook_or_theme"],
@@ -400,6 +418,7 @@ def audit_markdown(
         "portability_warnings": portability_warnings,
         "depth_check_enabled": check_depth,
         "depth_checks": depth_checks,
+        "concept_routing_signals": concept_routing_signals,
         "passed": passed,
     }
     return report, (0 if passed else 1)

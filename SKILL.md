@@ -7,9 +7,10 @@ description: >-
   demos (user-chosen VoltAgent/awesome-design-md DESIGN.md systems,
   performance-first UI rendering with optional Liquid Glass or Gaussian blur +
   matte surfaces); enforce reader-first progressive exposition (3-step opening
-  hook, document-type split for tutorial vs report, first-occurrence term
-  expansion with end-of-doc appendix glossary, short sentences, tiered formula
-  teaching), separation of abstract algorithm docs from in-source code
+  hook, document-type split for tutorial vs report, three-tier concept routing
+  with plain intuition, optional side-term labels, citations, and painless
+  forward transitions, end-of-doc appendix glossary, short sentences, tiered
+  formula teaching), separation of abstract algorithm docs from in-source code
   explanations, group-meeting PPT abstraction vs. companion study guide
   separation, mandatory document persistence for agent Q&A/tasks, categorized
   document placement with mandatory pre-write checks, universally portable
@@ -30,14 +31,18 @@ description: >-
 3. **Code-dumping in docs instead of annotating code（文档与代码职责倒置失效）**: stuffing dense function signatures and raw code walks into Markdown prose while leaving source files sparsely commented.
 4. **Demo UI failure（交互演示失效）**: producing flat, generic SaaS-card AI templates with cramped SVG labels, broken state synchronization, unguarded slider constraints, or dark-only hardcoding.
 
-Core philosophy (v5):
+Core philosophy (v5.1):
 1. **Problem-Hook Narrative & Zero Redundancy（三步钩子开篇 + 零车轱辘重复）**: Open directly with a **Three-Step Hook** (concrete failure scene -> 1 sentence on what this doc solves -> 1 sentence on core approach), link sections causally, and **explain each pain point or method delta once**—never repeat the same message across "Global Anchor -> Method Card -> Delta Table -> Section Intro".
 2. **Document-Type Split: `tutorial` vs. `report`（按文档类型分流，拒绝一套模板打天下）**:
    - **`tutorial`（初学者教程 / 自学笔记 / 配套扫盲文档）**: Problem-driven opening hook, progressive examples, 10-second intuition + ASCII/Mermaid flow diagram before formulas, vivid analogies allowed; **omit** formal cycle banners, "zero-threshold promise" boilerplate, evidence-boundary declarations, top glossary walls, and repetitive identity cards.
    - **`report`（阶段实验报告 / 正式学术汇报）**: Executive summary first (problem, delta, key numbers, honest boundary), single-pass method comparison, causal metric attribution, plain objective academic prose (zero invented buzzwords); **omit** repetitive beginner hand-holding and redundant restatements.
 3. **Shift Code Explanation Into Source Files（代码解释转嫁到源码）**: Follow [references/code_annotation_standard.md](references/code_annotation_standard.md) to place code-level explanations directly inside source files—combining **module/section architectural headers** with **line-by-line tri-partite comments (【语法】Syntax + 【释义】Plain Meaning + 【原理】Algorithm/Physical Rationale)**, verified via AST equivalence for zero regression.
-4. **First-Occurrence Term Expansion, Appendix Glossary & Short-Sentence Readability（首出展开 + 术语表后置 + 短句低嵌套）**:
-   - **Expand once on first occurrence only**: In body prose, expand each abbreviation **once** when it first appears (e.g., `CSI（信道状态信息）`, `信道状态信息（CSI）`, or `CSI（Channel State Information，信道状态信息）`), and optionally re-hint only if reappearing after a very long unrelated section. Thereafter use the bare abbreviation or short Chinese name—**never** mechanically repeat full English expansions in every paragraph, bullet, or table row.
+4. **Three-Tier Concept Routing, First-Occurrence Expansion & Short-Sentence Readability（概念三级分流 + 首出展开 + 无痛过渡 + 术语表后置）**:
+   - **Translation alone is NOT comprehension（字面翻译不等于看懂）**: Writing `命名实体识别（NER）` does **not** teach a beginner what it does. Every technical term or abbreviation introduced in prose MUST be routed into one of three tiers:
+     - **Tier 1 — Optional Side Terms（旁支/非主线词）**: Concepts incidental to the main line (e.g., `NER`, `OCR`, `VLM`, `EMD`). Give a 5–15 word plain-language gloss and **explicitly mark it as optional** (e.g., `可按需查阅，不影响主线学习`) so beginners never stall or panic over peripheral jargon.
+     - **Tier 2 — Main-Spine Core Terms（主线核心词）**: Concepts required to follow this document (e.g., `RAG`, `HNSW`, `BM25`, `RRF`, `MI`, `SSB`). Never stop at bare translation: pair first occurrence with **1 plain-language intuition sentence** plus an **explicit reference/citation** (section link, source file path, archived result file, or paper/protocol citation).
+     - **Tier 3 — Forward-Referenced Upcoming Terms（后续预告词）**: Concepts taught deeply in later chapters or stages. Give a **painless transition**—1 plain sentence explaining its role right now, reassure the reader no formula memorization is needed yet, and provide a direct link to the chapter where it unfolds.
+   - **Expand once on first occurrence only**: Expand each abbreviation **once** when it first appears in body prose, and use the bare abbreviation or short Chinese name afterward—**never** mechanically repeat full English expansions in every paragraph, bullet, or table row.
    - **Appendix glossary at the end**: Place `## 附录：术语速查` at the end of the document instead of blocking the first screen with a 25-row dictionary wall.
    - **Short sentences & 10-second intuition**: One idea per sentence (avoid >160-char run-on sentences and nested parentheses like `（...（...）...）`); precede every complex mechanism with a 2–3 sentence **10-second intuition** and a compact ASCII or Mermaid flow diagram.
 5. **Tiered Formula Teaching（分层公式教学：核心主公式四问法 vs 辅助公式轻讲）**:
@@ -96,8 +101,9 @@ Core philosophy (v5):
 - For **`tutorial`** (learning notes, concept explainers, companion study guides): open with the **Three-Step Hook** (concrete failure scene -> 1 sentence problem -> 1 sentence core approach). Skip formal cycle banners, "zero-threshold promise" boilerplate, evidence-boundary declarations, and top glossary walls.
 - For **`report`** (stage experiment reports, advisor briefings): open with a concise **Executive Summary** (problem, single-pass delta, key measured numbers, honest boundary) using plain, formal academic prose with zero invented buzzwords.
 
-### 2. Introduce Terms On Demand & Put the Glossary at the End
-- Expand each abbreviation **once** on its first appearance in body prose (e.g., `CSI（信道状态信息）` or `信道状态信息（CSI）`), then use bare abbreviations or short Chinese names afterward.
+### 2. Route Terms by Importance (Three-Tier Concept Routing) & Put the Glossary at the End
+- Never stop at bare literal translation (like `命名实体识别（NER）`). Route every unfamiliar term into **optional side term** (short plain gloss + `可按需查阅，不影响主线学习`), **main-spine core term** (plain intuition + explicit citation/source/section reference), or **forward-referenced upcoming term** (1-line painless role + "no need to memorize yet" + link to upcoming chapter).
+- Expand each abbreviation **once** on its first appearance in body prose, then use bare abbreviations or short Chinese names afterward.
 - Place the full lookup table in `## 附录：术语速查` at the end of the document.
 - Keep sentences short and readable (one idea per sentence, no nested parentheses).
 

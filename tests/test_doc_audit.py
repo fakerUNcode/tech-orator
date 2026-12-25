@@ -245,6 +245,28 @@ class TestAuditMarkdown(unittest.TestCase):
         self.assertEqual(code_ok, 0)
         self.assertTrue(rep_ok["passed"])
 
+    def test_concept_routing_signals_detected(self) -> None:
+        md = (
+            "# 概念分流测试\n\n"
+            "这里提到命名实体识别（NER），它用来挑出人名与机构名，可按需查阅，不影响主线学习。\n\n"
+            "主线算法 RRF（倒数秩融合）只按排名倒数合并分数，出处见 Cormack et al., SIGIR 2009。\n\n"
+            "后文还会用到 MRR 指标，现在不用背公式，第 5 章会用例子带你算。\n"
+        )
+        rep, code = doc_audit.audit_markdown(self._write_tmp(md), [], strict_jargon=False)
+        self.assertEqual(code, 0)
+        routing = rep["concept_routing_signals"]
+        self.assertTrue(routing["has_inline_citations_or_refs"])
+        self.assertTrue(routing["has_optional_side_term_markers"])
+        self.assertTrue(routing["has_painless_forward_transitions"])
+
+        plain_md = "# 无路标测试\n\n这是一个普通段落。\n"
+        rep_plain, code_plain = doc_audit.audit_markdown(self._write_tmp(plain_md), [], strict_jargon=False)
+        self.assertEqual(code_plain, 0)
+        routing_plain = rep_plain["concept_routing_signals"]
+        self.assertFalse(routing_plain["has_inline_citations_or_refs"])
+        self.assertFalse(routing_plain["has_optional_side_term_markers"])
+        self.assertFalse(routing_plain["has_painless_forward_transitions"])
+
 
 class TestAuditCode(unittest.TestCase):
     def _write_tmp(self, content: str) -> Path:
