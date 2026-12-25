@@ -1,8 +1,9 @@
 """
-Zero-dependency CLI auditor for beginner-friendly technical documentation,
+Zero-dependency CLI auditor for reader-first technical documentation (v5),
 annotated Python source code, and performance-first DESIGN.md HTML demos.
 Subcommands:
-  - audit-md  : Check inline abbreviation expansions, unexplained jargon, portability, and v4 theme-first depth.
+  - audit-md  : Check first-occurrence abbreviation expansion, repetition & readability warnings,
+                appendix glossary placement, portability, jargon, and doc-type tailored depth.
   - audit-code: Check Python syntax, module docstring, modular headers, and tri-partite comments.
   - audit-html: Check adaptive light/dark theme support, performance-first guardrails, DOM/handler integrity, and JS syntax.
 """
@@ -56,18 +57,23 @@ EXPLANATION_CUES = (
 )
 
 
+GLOSSARY_HEADING_RE = re.compile(
+    r"^##\s+(?:附录[：:]\s*)?(?:[一二三四五六七八九十\d]+[、.\s]+)?(?:集中专业|常用|常见|核心)?术语(?:与缩写)?(?:对照|速查|汇总|索引|表|$)"
+)
+
+
 def extract_glossary_terms(lines: list[str]) -> list[str]:
-    """Extract abbreviations/terms from a Markdown glossary table (## 术语对照)."""
+    """Extract abbreviations/terms from a Markdown glossary table (e.g., ## 附录：术语速查 or ## 术语对照)."""
     terms: list[str] = []
     in_glossary = False
     for line in lines:
         s = line.strip()
-        if re.match(r"^##\s+.*术语", s):
+        if GLOSSARY_HEADING_RE.match(s):
             in_glossary = True
             continue
-        if in_glossary and s.startswith("---"):
+        if in_glossary and (s.startswith("---") or re.match(r"^##\s+", s)):
             break
-        if in_glossary and s.startswith("|") and not s.startswith("|---"):
+        if in_glossary and s.startswith("|") and not re.match(r"^\|[\s:|-]+\|$", s):
             cells = [c.strip() for c in s.strip("|").split("|")]
             if not cells or "缩写" in cells[0]:
                 continue
@@ -86,10 +92,14 @@ def audit_markdown(
     strict_jargon: bool,
     check_depth: bool = False,
     strict_portability: bool = False,
+    doc_type: str = "auto",
+    strict_readability: bool = False,
 ) -> tuple[dict, int]:
-    """Audit a Markdown file for inline abbreviation expansion, unexplained jargon, portability, and v3 theme-first depth."""
+    """Audit a Markdown file for v5 first-occurrence expansion, readability, portability, and doc-type depth."""
     if not md_path.exists():
         raise FileNotFoundError(f"Markdown file not found: {md_path}")
+    if doc_type not in {"auto", "tutorial", "report"}:
+        raise ValueError(f"Unsupported doc_type: {doc_type}")
 
     raw_text = md_path.read_text(encoding="utf-8")
     lines = raw_text.splitlines()
@@ -98,8 +108,12 @@ def audit_markdown(
     code_fence: str | None = None
     in_math = False
     in_glossary = False
-    expanded_in_para: set[str] = set()
+    glossary_line: int | None = None
+    seen_terms: set[str] = set()
+    expansion_counts: dict[str, int] = {}
     abbr_issues: list[dict] = []
+    redundant_expansion_warnings: list[dict] = []
+    readability_warnings: list[dict] = []
     jargon_warnings: list[dict] = []
     portability_warnings: list[dict] = []
 
@@ -109,7 +123,6 @@ def audit_markdown(
             m_fence = re.match(r"^(`{3,}|~{3,})", s)
             if m_fence:
                 code_fence = m_fence.group(1)
-                expanded_in_para.clear()
                 continue
         else:
             fence_char = code_fence[0]
@@ -119,11 +132,9 @@ def audit_markdown(
 
         if s == "$$":
             in_math = not in_math
-            expanded_in_para.clear()
             continue
         if not in_math and s.startswith("$$") and "$$" not in s[2:]:
             in_math = True
-            expanded_in_para.clear()
             continue
         if in_math:
             if s.endswith("$$"):
@@ -186,12 +197,14 @@ def audit_markdown(
                     "snippet": s[:140],
                 }
             )
-        if re.match(r"^##\s+.*术语", s):
+        if GLOSSARY_HEADING_RE.match(s):
             in_glossary = True
+            glossary_line = idx
             continue
-        if in_glossary and s.startswith("---"):
+        if in_glossary and (s.startswith("---") or re.match(r"^##\s+", s)):
             in_glossary = False
-            continue
+            if not re.match(r"^##\s+", s):
+                continue
         if in_glossary:
             continue
         if (
@@ -200,45 +213,80 @@ def audit_markdown(
             or s.startswith("---")
             or s.startswith("<img")
             or s.startswith("|---")
+            or re.match(r"^\|[\s:|-]+\|$", s)
             or s.startswith("| 缩写")
             or s.startswith("| 符号")
             or s.startswith("| 概念")
         ):
-            expanded_in_para.clear()
             continue
-
-        if s.startswith(">") or s.startswith("|") or re.match(r"^(?:[-*+]|\d+\.)\s+", s):
-            expanded_in_para.clear()
 
         cleaned = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", line)
         cleaned = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cleaned)
         cleaned = re.sub(r"\$[^$]+\$", "", cleaned)
         cleaned = re.sub(r"`[^`]+`", "", cleaned)
 
-        matched_spans: list[tuple[int, int]] = []
-        for t in terms:
-            if t in expanded_in_para:
-                continue
-            pat = r"(?<![A-Za-z0-9-])" + re.escape(t) + r"(?![A-Za-z0-9-])"
-            m = re.search(pat, cleaned)
-            if not m:
-                continue
-            if any(a <= m.start() and m.end() <= b for a, b in matched_spans):
-                continue
-            matched_spans.append((m.start(), m.end()))
-            after = cleaned[m.end() :]
-            if re.match(r"^(\*\*)?\s*[（(][A-Za-z0-9][^）)]*[，,][^）)]+[）)]", after):
-                expanded_in_para.add(t)
-            else:
-                if t == "AI" and re.search(r"Real-Time AI|NextG", cleaned):
-                    continue
-                abbr_issues.append(
+        # Readability checks on normal prose lines (skip table rows).
+        if not s.startswith("|"):
+            if re.search(r"[（(][^（）()\n]*[（(][^（）()\n]+[）)][^（）()\n]*[）)]", cleaned):
+                readability_warnings.append(
                     {
                         "line": idx,
-                        "term": t,
-                        "snippet": line.strip()[:140],
+                        "rule": "nested_parentheses",
+                        "message": "Avoid nested parentheses; split secondary explanations into a separate sentence or bullet.",
+                        "snippet": s[:140],
                     }
                 )
+            for seg in re.split(r"[。！？!?；;]", cleaned):
+                compact_len = len(re.sub(r"\s+", "", seg))
+                if compact_len > 160:
+                    readability_warnings.append(
+                        {
+                            "line": idx,
+                            "rule": "long_sentence",
+                            "length": compact_len,
+                            "message": "Sentence exceeds 160 non-whitespace characters; break into shorter single-idea sentences.",
+                            "snippet": seg.strip()[:140],
+                        }
+                    )
+
+        # First-occurrence-only abbreviation expansion + anti-repetition tracking across the entire document.
+        matched_spans: list[tuple[int, int]] = []
+        for t in terms:
+            pat = r"(?<![A-Za-z0-9-])" + re.escape(t) + r"(?![A-Za-z0-9-])"
+            for m in re.finditer(pat, cleaned):
+                if any(a <= m.start() and m.end() <= b for a, b in matched_spans):
+                    continue
+                matched_spans.append((m.start(), m.end()))
+                before = cleaned[: m.start()]
+                after = cleaned[m.end() :]
+                is_suffix_expanded = bool(re.match(r"^(\*\*)?\s*[（(][^）)\n]{2,}[）)]", after))
+                is_prefix_expanded = bool(
+                    re.search(r"[\u4e00-\u9fff]{2,}\s*(\*\*)?\s*[（(]\s*(\*\*)?$", before)
+                    and re.match(r"^(\*\*)?\s*[）)]", after)
+                )
+                if is_suffix_expanded or is_prefix_expanded:
+                    expansion_counts[t] = expansion_counts.get(t, 0) + 1
+                    if expansion_counts[t] >= 3:
+                        redundant_expansion_warnings.append(
+                            {
+                                "line": idx,
+                                "term": t,
+                                "count": expansion_counts[t],
+                                "message": "Abbreviation expanded 3+ times; expand on first occurrence only to avoid mechanical repetition.",
+                            }
+                        )
+                    seen_terms.add(t)
+                elif t not in seen_terms:
+                    if t == "AI" and re.search(r"Real-Time AI|NextG", cleaned):
+                        continue
+                    abbr_issues.append(
+                        {
+                            "line": idx,
+                            "term": t,
+                            "snippet": line.strip()[:140],
+                        }
+                    )
+                    seen_terms.add(t)
 
         if re.match(r"^\*\*.*\*\*$", s):
             continue
@@ -261,39 +309,91 @@ def audit_markdown(
                     }
                 )
 
+    if glossary_line is None:
+        glossary_position = "none"
+    elif glossary_line <= max(40, int(len(lines) * 0.35)):
+        glossary_position = "top"
+    else:
+        glossary_position = "appendix"
+
     has_display_math = "$$" in raw_text
-    depth_checks = {
-        "has_theme_spine": bool(
-            re.search(r"我们在解决什么|全局主线|课题总目标|用什么方法|核心问题|本阶段定位", raw_text)
+    signals = {
+        "has_problem_hook_or_theme": bool(
+            re.search(
+                r"我们在解决什么|全局主线|课题总目标|用什么方法|核心问题|本阶段定位|为什么|痛点|背景|结论摘要|执行摘要",
+                raw_text,
+            )
         ),
-        "has_principle_or_formula_breakdown": bool(
-            re.search(r"四问讲透|零基础拆解|算法思想|科学原理|方法全景定位|物理含义|公式分层拆解", raw_text)
+        "has_intuition_or_diagram": bool(
+            re.search(r"直觉|类比|打个比方|好比|就像|流程图|示意图|```mermaid|→|-->", raw_text)
+        ),
+        "has_principle_or_method": bool(
+            re.search(
+                r"四问讲透|零基础拆解|算法思想|科学原理|方法|物理含义|核心机制|核心思路|设计思想",
+                raw_text,
+            )
         ),
         "has_counterfactual_why": bool(
-            re.search(r"为什么|如果不|如果直接|反面|设想|倘若|会怎样|否则", raw_text)
+            re.search(r"为什么|如果不|如果直接|反面|设想|倘若|会怎样|否则|代价|导致", raw_text)
         ),
         "has_concrete_numeric_walkthrough": (not has_display_math) or bool(
-            re.search(r"数值速览|手算|代入|假设.*=|举个例子|例如.*=", raw_text)
+            re.search(r"数值速览|手算|代入|假设.*=|举个例子|例如.*=|场景\s*[AB12]", raw_text)
         ),
         "has_boundary_and_attribution": bool(
-            re.search(r"科学因果|因果解释|反推机理|适用边界|代价|负结果|诚实边界|证据边界", raw_text)
+            re.search(
+                r"科学因果|因果解释|反推机理|适用边界|代价|负结果|诚实边界|证据边界|局限|边界",
+                raw_text,
+            )
         ),
         "has_concise_code_index": bool(
             re.search(r"源码导航|关联源码|代码定位|逐行.*注释|对应源码文件", raw_text)
         ),
     }
 
+    if doc_type == "tutorial":
+        depth_checks = {
+            "has_problem_hook_or_theme": signals["has_problem_hook_or_theme"],
+            "has_intuition_or_diagram": signals["has_intuition_or_diagram"],
+            "has_counterfactual_why": signals["has_counterfactual_why"],
+            "has_concrete_numeric_walkthrough": signals["has_concrete_numeric_walkthrough"],
+        }
+    elif doc_type == "report":
+        depth_checks = {
+            "has_problem_hook_or_theme": signals["has_problem_hook_or_theme"],
+            "has_principle_or_method": signals["has_principle_or_method"],
+            "has_counterfactual_why": signals["has_counterfactual_why"],
+            "has_boundary_and_attribution": signals["has_boundary_and_attribution"],
+            "has_concise_code_index": signals["has_concise_code_index"],
+        }
+    else:
+        depth_checks = {
+            "has_problem_hook_or_theme": signals["has_problem_hook_or_theme"],
+            "has_principle_or_method": signals["has_principle_or_method"],
+            "has_counterfactual_why": signals["has_counterfactual_why"],
+            "has_concrete_numeric_walkthrough": signals["has_concrete_numeric_walkthrough"],
+            "has_boundary_or_intuition": (
+                signals["has_boundary_and_attribution"] or signals["has_intuition_or_diagram"]
+            ),
+        }
+
     passed = (
         len(abbr_issues) == 0
         and (not strict_jargon or len(jargon_warnings) == 0)
         and (not strict_portability or len(portability_warnings) == 0)
+        and (not strict_readability or len(readability_warnings) == 0)
         and (not check_depth or all(depth_checks.values()))
     )
     report = {
         "file": str(md_path),
+        "doc_type": doc_type,
+        "glossary_position": glossary_position,
         "terms_checked": terms,
         "abbreviation_issues_count": len(abbr_issues),
         "abbreviation_issues": abbr_issues,
+        "redundant_expansion_warnings_count": len(redundant_expansion_warnings),
+        "redundant_expansion_warnings": redundant_expansion_warnings,
+        "readability_warnings_count": len(readability_warnings),
+        "readability_warnings": readability_warnings,
         "jargon_warnings_count": len(jargon_warnings),
         "jargon_warnings": jargon_warnings,
         "portability_warnings_count": len(portability_warnings),
@@ -493,9 +593,20 @@ def main() -> int:
         help="Fail if blockquote-nested tables/display-math or editor-proprietary Markdown syntax exists",
     )
     p_md.add_argument(
+        "--strict-readability",
+        action="store_true",
+        help="Fail if nested parentheses or sentences exceeding 160 non-whitespace characters exist",
+    )
+    p_md.add_argument(
+        "--doc-type",
+        choices=["auto", "tutorial", "report"],
+        default="auto",
+        help="Select depth checklist tailored to beginner tutorials vs. experiment/academic reports",
+    )
+    p_md.add_argument(
         "--check-depth",
         action="store_true",
-        help="Verify v3 theme-first spine, principle/formula breakdown, causal attribution/boundaries, and concise code index",
+        help="Verify doc-type-specific structure (hook/summary, intuition/method, counterfactual why, walkthrough/attribution)",
     )
     p_md.add_argument("--output", required=True, help="Output JSON report path")
 
@@ -523,6 +634,8 @@ def main() -> int:
                 args.strict_jargon,
                 check_depth=args.check_depth,
                 strict_portability=args.strict_portability,
+                doc_type=args.doc_type,
+                strict_readability=args.strict_readability,
             )
         elif args.command == "audit-code":
             report, code = audit_code(Path(args.file), min_comment_ratio=args.min_comment_ratio)
