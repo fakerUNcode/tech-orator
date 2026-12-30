@@ -267,6 +267,77 @@ class TestAuditMarkdown(unittest.TestCase):
         self.assertFalse(routing_plain["has_optional_side_term_markers"])
         self.assertFalse(routing_plain["has_painless_forward_transitions"])
 
+    def test_visual_checks_valid_local_svg_passes_strict_visuals(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            assets = root / "assets"
+            assets.mkdir()
+            (assets / "fig.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><rect width="400" height="200" fill="#fff"/></svg>',
+                encoding="utf-8",
+            )
+            md_path = root / "note.md"
+            md_path.write_text(
+                "# 图文示例\n\n"
+                "![打砖块场景示意图](assets/fig.svg)\n\n"
+                "```mermaid\nflowchart LR\n  A --> B\n```\n",
+                encoding="utf-8",
+            )
+            rep, code = doc_audit.audit_markdown(md_path, [], strict_jargon=False, strict_visuals=True)
+            self.assertEqual(code, 0)
+            self.assertTrue(rep["passed"])
+            vc = rep["visual_checks"]
+            self.assertEqual(vc["embedded_images_count"], 1)
+            self.assertEqual(vc["mermaid_blocks_count"], 1)
+            self.assertTrue(vc["all_local_images_valid"])
+            self.assertEqual(vc["missing_local_images"], [])
+            self.assertEqual(vc["invalid_local_svgs"], [])
+
+    def test_visual_checks_missing_image_and_invalid_svg_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            assets = root / "assets"
+            assets.mkdir()
+            (assets / "novb.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"></svg>',
+                encoding="utf-8",
+            )
+            (assets / "broken.svg").write_text("<svg><unclosed>", encoding="utf-8")
+            md_path = root / "bad.md"
+            md_path.write_text(
+                "# 坏图测试\n\n"
+                "![缺失](assets/missing.png)\n\n"
+                "![缺 viewBox](assets/novb.svg)\n\n"
+                "![坏 XML](assets/broken.svg)\n",
+                encoding="utf-8",
+            )
+            rep, code = doc_audit.audit_markdown(md_path, [], strict_jargon=False, strict_visuals=False)
+            self.assertEqual(code, 1)
+            self.assertFalse(rep["passed"])
+            vc = rep["visual_checks"]
+            self.assertFalse(vc["all_local_images_valid"])
+            self.assertEqual(len(vc["missing_local_images"]), 1)
+            self.assertEqual(len(vc["invalid_local_svgs"]), 2)
+
+    def test_strict_visuals_requires_embedded_image(self) -> None:
+        md = (
+            "# 纯文字与流程图\n\n"
+            "正文示例。\n\n"
+            "```mermaid\nflowchart LR\n  A --> B\n```\n"
+        )
+        md_path = self._write_tmp(md)
+        rep_default, code_default = doc_audit.audit_markdown(md_path, [], strict_jargon=False)
+        self.assertEqual(code_default, 0)
+        self.assertTrue(rep_default["passed"])
+
+        rep_strict, code_strict = doc_audit.audit_markdown(
+            md_path, [], strict_jargon=False, strict_visuals=True
+        )
+        self.assertEqual(code_strict, 1)
+        self.assertFalse(rep_strict["passed"])
+        self.assertEqual(rep_strict["visual_checks"]["embedded_images_count"], 0)
+        self.assertEqual(rep_strict["visual_checks"]["mermaid_blocks_count"], 1)
+
 
 class TestAuditCode(unittest.TestCase):
     def _write_tmp(self, content: str) -> Path:

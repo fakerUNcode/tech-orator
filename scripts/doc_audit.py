@@ -20,7 +20,9 @@ import subprocess
 import sys
 import tempfile
 import tokenize
+import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import unquote
 
 
 HIGH_RISK_JARGON = [
@@ -94,8 +96,9 @@ def audit_markdown(
     strict_portability: bool = False,
     doc_type: str = "auto",
     strict_readability: bool = False,
+    strict_visuals: bool = False,
 ) -> tuple[dict, int]:
-    """Audit a Markdown file for v5 first-occurrence expansion, readability, portability, and doc-type depth."""
+    """Audit a Markdown file for v5.2 first-occurrence expansion, readability, portability, visuals, and doc-type depth."""
     if not md_path.exists():
         raise FileNotFoundError(f"Markdown file not found: {md_path}")
     if doc_type not in {"auto", "tutorial", "report"}:
@@ -116,6 +119,10 @@ def audit_markdown(
     readability_warnings: list[dict] = []
     jargon_warnings: list[dict] = []
     portability_warnings: list[dict] = []
+    embedded_images_count = 0
+    mermaid_blocks_count = 0
+    missing_local_images: list[dict] = []
+    invalid_local_svgs: list[dict] = []
 
     for idx, line in enumerate(lines, 1):
         s = line.strip()
@@ -123,6 +130,8 @@ def audit_markdown(
             m_fence = re.match(r"^(`{3,}|~{3,})", s)
             if m_fence:
                 code_fence = m_fence.group(1)
+                if re.match(r"^(`{3,}|~{3,})\s*mermaid\b", s, re.IGNORECASE):
+                    mermaid_blocks_count += 1
                 continue
         else:
             fence_char = code_fence[0]
@@ -140,6 +149,57 @@ def audit_markdown(
             if s.endswith("$$"):
                 in_math = False
             continue
+
+        # Visual grounding checks: track embedded images (outside inline code) and verify local assets / SVG viewBox.
+        line_no_inline_code = re.sub(r"`[^`]+`", "", line)
+        for img_match in re.finditer(
+            r'!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)', line_no_inline_code
+        ):
+            embedded_images_count += 1
+            raw_target = img_match.group(1).strip()
+            if re.match(r"^(?:https?://|data:)", raw_target, re.IGNORECASE):
+                continue
+            target_clean = unquote(raw_target.split("#", 1)[0].split("?", 1)[0])
+            if not target_clean:
+                continue
+            img_path = (md_path.parent / target_clean).resolve()
+            if not img_path.exists():
+                missing_local_images.append(
+                    {
+                        "line": idx,
+                        "path": raw_target,
+                        "message": "Referenced local image file does not exist.",
+                    }
+                )
+            elif img_path.suffix.lower() == ".svg":
+                try:
+                    svg_root = ET.fromstring(img_path.read_text(encoding="utf-8"))
+                except Exception as exc:
+                    invalid_local_svgs.append(
+                        {
+                            "line": idx,
+                            "path": raw_target,
+                            "message": f"Invalid SVG XML: {exc}",
+                        }
+                    )
+                else:
+                    tag_local = svg_root.tag.split("}", 1)[-1].lower()
+                    if tag_local != "svg":
+                        invalid_local_svgs.append(
+                            {
+                                "line": idx,
+                                "path": raw_target,
+                                "message": f"SVG root element must be <svg>, got <{tag_local}>.",
+                            }
+                        )
+                    elif "viewBox" not in svg_root.attrib:
+                        invalid_local_svgs.append(
+                            {
+                                "line": idx,
+                                "path": raw_target,
+                                "message": "Local SVG must declare a viewBox attribute for responsive rendering.",
+                            }
+                        )
 
         # Portability checks: discourage fragile container nesting and editor-proprietary Markdown extensions.
         if re.match(r"^(?:[ \t]*>[ \t]*)+[ \t]*\|?[\s:-]+\|[\s|:-]*$", line):
@@ -394,8 +454,19 @@ def audit_markdown(
             ),
         }
 
+    all_local_images_valid = len(missing_local_images) == 0 and len(invalid_local_svgs) == 0
+    visual_checks = {
+        "embedded_images_count": embedded_images_count,
+        "mermaid_blocks_count": mermaid_blocks_count,
+        "missing_local_images": missing_local_images,
+        "invalid_local_svgs": invalid_local_svgs,
+        "all_local_images_valid": all_local_images_valid,
+    }
+
     passed = (
         len(abbr_issues) == 0
+        and all_local_images_valid
+        and (not strict_visuals or embedded_images_count >= 1)
         and (not strict_jargon or len(jargon_warnings) == 0)
         and (not strict_portability or len(portability_warnings) == 0)
         and (not strict_readability or len(readability_warnings) == 0)
@@ -416,6 +487,7 @@ def audit_markdown(
         "jargon_warnings": jargon_warnings,
         "portability_warnings_count": len(portability_warnings),
         "portability_warnings": portability_warnings,
+        "visual_checks": visual_checks,
         "depth_check_enabled": check_depth,
         "depth_checks": depth_checks,
         "concept_routing_signals": concept_routing_signals,
@@ -617,6 +689,11 @@ def main() -> int:
         help="Fail if nested parentheses or sentences exceeding 160 non-whitespace characters exist",
     )
     p_md.add_argument(
+        "--strict-visuals",
+        action="store_true",
+        help="Fail if the document has zero embedded image references (visual grounding check)",
+    )
+    p_md.add_argument(
         "--doc-type",
         choices=["auto", "tutorial", "report"],
         default="auto",
@@ -655,6 +732,7 @@ def main() -> int:
                 strict_portability=args.strict_portability,
                 doc_type=args.doc_type,
                 strict_readability=args.strict_readability,
+                strict_visuals=args.strict_visuals,
             )
         elif args.command == "audit-code":
             report, code = audit_code(Path(args.file), min_comment_ratio=args.min_comment_ratio)
