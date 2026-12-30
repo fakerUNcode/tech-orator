@@ -1,6 +1,6 @@
 # Performance-First Tactile HTML Pattern (`DESIGN.md`-Driven)
 
-Every standalone interactive principle demo or presentation in `tech-orator` MUST pair the user-selected [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) `DESIGN.md` visual system with **tactile surfaces (supporting localized Gaussian blur, crisp matte/hairline surfaces, and Liquid Glass when fitting the chosen aesthetic)**, Light/Dark dual themes, bug-free simulation engineering, and **strict performance optimization as a non-negotiable prerequisite**.
+Every standalone interactive principle demo or presentation in `tech-orator` defaults to the **Gemini × Linear Hairline Editorial** `DESIGN.md` visual system (per [design_md_standard.md](design_md_standard.md) — warm off-white `#FAF9F6` canvas, cool-warm `#F0F4F9` shell, soft sky-blue glow `#D3E3FD`, `1px` `#E3E5E8` hairlines, `LXGW WenKai Screen` prose, localized Gaussian-blur floating pill dock, and **strictly zero Liquid Glass by default**), paired with Light/Dark dual themes, bug-free simulation engineering, and **strict performance optimization as a non-negotiable prerequisite**. Only discuss alternative [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) paradigms (or Liquid Glass) when a project explicitly needs a different aesthetic.
 
 ---
 
@@ -23,8 +23,8 @@ Reject flat generic SaaS cards and dark-only neon themes. Combine the user-chose
    - Fixed full-viewport backdrop with subtle coordinate grid lines (`--bg-grid-line`) or warm/airy ambient glow drawn strictly from the project `DESIGN.md`.
    - Oversized quiet engineering watermark typography (`depth-watermark`, `font-family: var(--font-mono)`, `opacity ~0.04`).
    - Optional lightweight static SVG fractal-noise overlay (`frosted-grain-overlay`) imparting matte paper/stone grain (never animate SVG noise filters continuously).
-2. **Material Hybrid: Gaussian Blur, Matte Hairline & Optional Liquid Glass**:
-   - Choose the surface finish dictated by project `DESIGN.md`: **matte elevated surfaces** (`--surface-card`, `--surface-elevated`) with crisp hairline borders (`--border-subtle`), **localized Gaussian blur** (`backdrop-filter: blur(18px–24px)`) on floating navigation pills/docks, and/or **Liquid Glass** translucent specular accents where aesthetically appropriate—always respecting the **Section 0 bounded layer budget**.
+2. **Material Hierarchy: Matte Hairline + Localized Gaussian Blur (Zero Liquid Glass by Default)**:
+   - Use **pure elevated hairline surfaces** (`--surface-card`, `--surface-elevated`, `1px solid var(--border-subtle)`) for cards and figures, and **localized Gaussian blur** (`backdrop-filter: blur(20px–24px)`) strictly on floating navigation pills/docks/drawers—always respecting the **Section 0 bounded layer budget (`<= 4` active blurred surfaces)**. Liquid Glass specular/refraction layers are disabled by default and used only if a project explicitly overrides `DESIGN.md` after user discussion.
 3. **Positive vs. Negative Depth Differentiation（重量与正负深度分化）**:
    - **Floating Gaussian-Blur Pill / Dock（悬浮高斯模糊导航栏）**: Uses `backdrop-filter: blur(22px–24px)` with `white-space: nowrap` single-row desktop geometry; collapses cleanly at `max-width: 980px`.
    - **Elevated Hairline Content Surfaces（发丝线质感内容面板）**: Sit cleanly above the backdrop with generous whitespace and WCAG AA >= 4.5:1 text contrast.
@@ -35,17 +35,17 @@ Reject flat generic SaaS cards and dark-only neon themes. Combine the user-chose
 
 ---
 
-## 2. User-Chosen `DESIGN.md` Color System (`VoltAgent/awesome-design-md`)
+## 2. Default `DESIGN.md` Color System (`Gemini × Linear Hairline Editorial`)
 
-Do **NOT** hardcode a single fixed palette across projects. Before building any visual artifact:
+Apply the **Gemini × Linear Hairline Editorial** palette from [design_md_standard.md](design_md_standard.md) by default—only discuss alternative [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) systems when a project has special brand, domain, or aesthetic needs:
 
-1. Ask the user which design system from `VoltAgent/awesome-design-md` (e.g., Gemini warm off-white + soft sky-blue glow, Anthropic editorial warm parchment, Linear hairline monochrome, Vercel Swiss contrast, Stripe airy clarity) they prefer.
-2. Record exact Light & Dark tokens in project-root `DESIGN.md`, then map them cleanly onto semantic CSS custom properties (`--bg-page`, `--surface-card`, `--surface-elevated`, `--surface-blur`, `--surface-recessed`, `--border-subtle`, `--text-main`, `--text-sub`, `--accent-main`, `--accent-glow`).
-3. Always verify body text contrast (WCAG AA >= 4.5:1) in both Light and Dark modes and never let hardcoded dark hex values leak into JS renderers.
+1. **Apply default automatically**: Codify exact Light & Dark tokens (Section 3) in project-root `DESIGN.md`, then map them cleanly onto semantic CSS custom properties (`--bg-page`, `--bg-shell`, `--surface-card`, `--surface-elevated`, `--surface-blur`, `--surface-recessed`, `--border-subtle`, `--text-main`, `--text-sub`, `--accent-main`, `--accent-glow`).
+2. **Override only on explicit project need**: If the user asks for another paradigm (e.g., Anthropic warm editorial parchment, pure Linear monochrome, Vercel Swiss contrast, Stripe airy clarity, or Liquid Glass), discuss options first and update `DESIGN.md` before coding.
+3. **Contrast & theme integrity**: Always verify body text contrast (WCAG AA >= 4.5:1) in both Light and Dark modes and never let hardcoded dark hex values leak into JS renderers.
 
 ---
 
-## 3. Dual-Theme Palette Tokens (Reference Example: Gemini Warm Off-White + Soft Sky-Blue Glow)
+## 3. Dual-Theme Palette Tokens (Default: Gemini Warm Off-White + Soft Sky-Blue Glow)
 
 Support **both** `prefers-color-scheme` auto-detection and a manual switcher (`[data-theme="light"]` / `[data-theme="dark"]` persisted in `localStorage`, initialized synchronously in `<head>` before body paint):
 
