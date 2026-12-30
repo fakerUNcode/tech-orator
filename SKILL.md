@@ -9,9 +9,11 @@ description: >-
   matte surfaces); enforce reader-first progressive exposition (3-step opening
   hook, document-type split for tutorial vs report, three-tier concept routing
   with plain intuition, optional side-term labels, citations, and painless
-  forward transitions, end-of-doc appendix glossary, short sentences, tiered
-  formula teaching), separation of abstract algorithm docs from in-source code
-  explanations, group-meeting PPT abstraction vs. companion study guide
+  forward transitions, end-of-doc appendix glossary, visual grounding via local
+  SVG/PNG scene, architecture, and chart figures without mental simulation,
+  short sentences, tiered formula teaching), separation of abstract algorithm
+  docs from in-source code explanations, group-meeting PPT abstraction vs.
+  companion study guide
   separation, mandatory document persistence for agent Q&A/tasks, categorized
   document placement with mandatory pre-write checks, universally portable
   Markdown (no blockquote-nested tables or Typora-specific syntax), formal
@@ -31,7 +33,7 @@ description: >-
 3. **Code-dumping in docs instead of annotating code（文档与代码职责倒置失效）**: stuffing dense function signatures and raw code walks into Markdown prose while leaving source files sparsely commented.
 4. **Demo UI failure（交互演示失效）**: producing flat, generic SaaS-card AI templates with cramped SVG labels, broken state synchronization, unguarded slider constraints, or dark-only hardcoding.
 
-Core philosophy (v5.1):
+Core philosophy (v5.2):
 1. **Problem-Hook Narrative & Zero Redundancy（三步钩子开篇 + 零车轱辘重复）**: Open directly with a **Three-Step Hook** (concrete failure scene -> 1 sentence on what this doc solves -> 1 sentence on core approach), link sections causally, and **explain each pain point or method delta once**—never repeat the same message across "Global Anchor -> Method Card -> Delta Table -> Section Intro".
 2. **Document-Type Split: `tutorial` vs. `report`（按文档类型分流，拒绝一套模板打天下）**:
    - **`tutorial`（初学者教程 / 自学笔记 / 配套扫盲文档）**: Problem-driven opening hook, progressive examples, 10-second intuition + ASCII/Mermaid flow diagram before formulas, vivid analogies allowed; **omit** formal cycle banners, "zero-threshold promise" boilerplate, evidence-boundary declarations, top glossary walls, and repetitive identity cards.
@@ -44,12 +46,13 @@ Core philosophy (v5.1):
      - **Tier 3 — Forward-Referenced Upcoming Terms（后续预告词）**: Concepts taught deeply in later chapters or stages. Give a **painless transition**—1 plain sentence explaining its role right now, reassure the reader no formula memorization is needed yet, and provide a direct link to the chapter where it unfolds.
    - **Expand once on first occurrence only**: Expand each abbreviation **once** when it first appears in body prose, and use the bare abbreviation or short Chinese name afterward—**never** mechanically repeat full English expansions in every paragraph, bullet, or table row.
    - **Appendix glossary at the end**: Place `## 附录：术语速查` at the end of the document instead of blocking the first screen with a 25-row dictionary wall.
-   - **Short sentences & 10-second intuition**: One idea per sentence (avoid >160-char run-on sentences and nested parentheses like `（...（...）...）`); precede every complex mechanism with a 2–3 sentence **10-second intuition** and a compact ASCII or Mermaid flow diagram.
+   - **Short sentences & 10-second intuition**: One idea per sentence (avoid >160-char run-on sentences and nested parentheses like `（...（...）...）`); precede every complex mechanism with a 2–3 sentence **10-second intuition** and a visual illustration, architecture diagram, or compact Mermaid flow diagram.
+   - **Visual Grounding — No Mental Simulation（图文并茂，拒绝对画面与架构空想）**: Whenever prose describes a concrete spatial, physical, or game scene (e.g., Breakout paddle & bouncing ball, robotic hand motion, image patching), a multi-stage system/algorithm architecture, or a key quantitative comparison/trade-off chart, **embed a real visual figure** instead of forcing readers to imagine it from text alone. Default to standalone local vector **SVG** (`assets/*.svg`) with explicit `viewBox`, opaque light card background (`#FFFFFF`/`#F8FAFC`) + subtle border for dual-theme legibility, and zero overlapping labels; use **Mermaid** for compact 3–5 step logical flows, and **PNG/WebP** for screenshots or photorealistic imagery. Reference figures via portable relative links (`![图注](assets/fig.svg)`) in a sibling `assets/` (or `figures/`) directory.
 5. **Tiered Formula Teaching（分层公式教学：核心主公式四问法 vs 辅助公式轻讲）**:
    - **Core Formulas (only the 1–2 load-bearing equations per doc)**: Apply the full **Four-Question** breakdown—(Q1) zero ghost symbols + units, (Q2) why this design & counterfactual extremes, (Q3) specific failure mode solved, (Q4) vivid analogy + 2-case contrasting numerical hand calculation table.
    - **Secondary / Bridge Formulas**: Explain concisely in 2–3 plain sentences + 1 mini concrete number. Do **not** force a 40-line Four-Question block onto auxiliary equations.
 6. **DESIGN.md-Driven Visual Craft & Performance-First Prerequisite（基于 `VoltAgent/awesome-design-md` 的 `DESIGN.md` 设计驱动 + 性能优先前提）**: Before building any PPT deck, visual figure suite, or interactive HTML demo, **ALWAYS ask the user which design system / palette from `VoltAgent/awesome-design-md` (or hybrid aesthetic) they prefer**—never hardcode a fixed default color scheme! Codify the chosen design system in a project-root `DESIGN.md` following [references/design_md_standard.md](references/design_md_standard.md) (YAML tokens + 9 canonical sections) alongside [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md). Material expression (Gaussian blur floating controls, matte/hairline surfaces, or **Liquid Glass** when fitting the chosen aesthetic) is unrestricted **under one mandatory prerequisite: performance MUST be thoroughly optimized** (GPU-composited `transform`/`opacity` animations, bounded `backdrop-filter` / filter layer count to maintain smooth 60fps, zero layout thrashing, `content-visibility: auto` on heavy sections, offline self-contained assets with zero blocking CDNs, and `prefers-reduced-motion` fallback).
-7. **Automated & Runtime Pre-Delivery Gate（自动化与真机运行时质检门禁）**: Run `scripts/doc_audit.py` on Markdown (`--doc-type tutorial|report --strict-jargon --strict-portability --check-depth`, plus `--strict-readability` when tightening prose), HTML demos (`audit-html`), and annotated source code (`audit-code`), AND verify live interactive HTML in `chrome-devtools` MCP when available.
+7. **Automated & Runtime Pre-Delivery Gate（自动化与真机运行时质检门禁）**: Run `scripts/doc_audit.py` on Markdown (`--doc-type tutorial|report --strict-jargon --strict-portability --check-depth`, plus `--strict-readability` and `--strict-visuals` for illustrated guides), HTML demos (`audit-html`), and annotated source code (`audit-code`), AND verify live interactive HTML in `chrome-devtools` MCP when available.
 8. **Mechanism-First & Abstract-Only Group-Meeting PPT Philosophy（算法机制导向与抽象分层组会 PPT 编写哲学）**: Follow [references/mechanism_first_ppt_philosophy.md](references/mechanism_first_ppt_philosophy.md)—group-meeting / academic PPTs MUST showcase ONLY **abstract algorithms, architecture/flow diagrams, research direction/goals, and core result charts/tables** with zero system bloat and zero overly granular implementation clutter. All detailed step-by-step explanations, parameter derivations, boundary clarifications, code traces, and Q&A preparation MUST be placed in a **companion study guide（配套扫盲文档）** so the presenter thoroughly understands their own research.
 9. **Zero-Regression Coding, Git Governance, China Mirror-First & Non-C-Drive Storage Rule（零回归编程、Git 治理、境内镜像优先与非系统盘存储准则）**: Follow [references/engineering_and_git_guardrails.md](references/engineering_and_git_guardrails.md)—regression-first verification, anonymous `*@users.noreply.github.com` commits, secret blocking, protected `main` via `pre-commit -> GitHub PR (Squash & Merge)`, China mainland mirror-first package downloads, non-C-drive dev tool/cache placement (`D:\office-tools\dev tool`), and **mandatory user confirmation before downloading tools/models or generating large files**.
 10. **Universal Portable Markdown & Anti-Fragile-Nesting Rule（通用兼容 Markdown 与禁止非常规嵌套准则）**: Every generated Markdown document MUST use **maximally portable CommonMark + GFM + standard KaTeX/LaTeX syntax** so it renders cleanly across GitHub, VS Code, Obsidian, Typora, ColaMD, Pandoc, and other mainstream editors:
@@ -82,7 +85,7 @@ Core philosophy (v5.1):
    ```
 2. Draft or revise Markdown following [references/writing_templates.md](references/writing_templates.md) (`tutorial` or `report`), then audit:
    ```bash
-   python scripts/doc_audit.py audit-md path/to/doc.md --doc-type tutorial --strict-jargon --strict-portability --check-depth --output audit_md.json
+   python scripts/doc_audit.py audit-md path/to/doc.md --doc-type tutorial --strict-jargon --strict-portability --strict-visuals --check-depth --output audit_md.json
    ```
 3. Build any companion interactive HTML demo following `DESIGN.md` + [references/adaptive_html_pattern.md](references/adaptive_html_pattern.md) + `frontend-design` (with performance optimization verified), then audit:
    ```bash
@@ -107,8 +110,8 @@ Core philosophy (v5.1):
 - Place the full lookup table in `## 附录：术语速查` at the end of the document.
 - Keep sentences short and readable (one idea per sentence, no nested parentheses).
 
-### 3. Lead with Intuition, Diagrams & Tiered Formula Teaching
-- Before any complex mechanism or formula, give a 2–3 sentence **10-second intuition** plus a compact ASCII or Mermaid flow diagram.
+### 3. Lead with Intuition, Concrete Illustrations & Tiered Formula Teaching
+- Before any complex mechanism, spatial/game/physical scene, or formula, give a 2–3 sentence **10-second intuition** plus a real **local SVG/PNG illustration or architecture diagram** (stored in sibling `assets/`)—never make readers imagine a visual scene from prose alone. Use compact Mermaid/ASCII only for lightweight logical loops.
 - Apply full **Four-Question** teaching + 2-case contrasting hand calculation **only to the 1–2 core formulas**; explain secondary/bridge equations in 2–3 plain sentences + 1 concrete number.
 - Keep Markdown syntax **100% universally portable**: never nest tables (`> | ... |`) or display math (`> $$...$$`) inside blockquotes, and never rely on Typora-proprietary syntax (`[TOC]`, `==highlight==`, `^sup^`, `~sub~`).
 - Keep prose focused on concepts, intuition, and decisions—do NOT dump function-by-function code specs into Markdown.
@@ -134,6 +137,7 @@ Audits a Markdown document for first-occurrence abbreviation expansion, redundan
 - `--strict-jargon` (optional): Fail if unexplained high-risk Chinese jargon warnings exist.
 - `--strict-portability` (optional): Fail if non-portable Markdown patterns exist (blockquote-nested tables `> | ... |`, blockquote-nested `$$`, Typora-proprietary `[TOC]` / `==...==` / `^sup^` / `~sub~`, or non-standard `\(...\)` / `\[...\]`).
 - `--strict-readability` (optional): Fail if readability warnings exist (nested parentheses or sentences exceeding 160 non-whitespace characters).
+- `--strict-visuals` (optional): Fail if the document embeds zero image references (`![alt](path)`). Note: broken local image links and invalid local SVGs (bad XML or missing `viewBox`) **always** fail `audit-md`.
 - `--check-depth` (optional): Verify doc-type-specific structure (`tutorial`: problem hook, intuition/diagram, counterfactual why, numeric walkthrough for display math; `report`: problem/summary, method, counterfactual why, boundary/attribution, concise code index).
 
 ### `audit-code`
